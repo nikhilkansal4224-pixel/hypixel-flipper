@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 .venv/
 .vercel/
+frontend/dist/
 api/server.log
 api/server.pid
 server.log

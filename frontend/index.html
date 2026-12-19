@@ -2276,7 +2276,7 @@
       showBanner(next ? `API connected to ${next}` : "Switched to same-origin API.", "info");
     });
     document.getElementById("resetApiBtn").addEventListener("click", () => {
-      state.apiBase = "";
+      state.apiBase = normalizeApiBase(window.FLIPPER_API_URL || "");
       try { localStorage.removeItem("sb_api_base"); } catch (_) {}
       updateApiStatusUi();
       loadFlips(false);

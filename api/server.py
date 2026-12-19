@@ -15,6 +15,7 @@ from api_router import handle_request
 BASE_DIR = Path(__file__).parent
 PID_FILE = BASE_DIR / "server.pid"
 RUNTIME = "render" if os.environ.get("RENDER") else "local"
+CORS_ORIGIN = os.environ.get("CORS_ORIGIN") or "*"
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -26,7 +27,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         print(f"[server] {self.address_string()} - {format % args}")
 
     def _send_cors_headers(self) -> None:
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
 

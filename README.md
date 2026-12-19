@@ -13,6 +13,7 @@ Create a **Web Service** on Render pointing to this repository:
 - **Runtime:** Python 3
 - **Build Command:** `pip install -r requirements.txt`
 - **Start Command:** `python server.py`
+- **Optional Env Var:** `CORS_ORIGIN` (defaults to `*`; set to your Vercel URL e.g. `https://your-app.vercel.app`)
 
 Render automatically injects `PORT` and `RENDER=true` (binding `0.0.0.0:$PORT` with CORS enabled).
 
@@ -21,11 +22,10 @@ Render automatically injects `PORT` and `RENDER=true` (binding `0.0.0.0:$PORT` w
 ## 2. Deploy `frontend/` to Vercel
 Import this repository on Vercel:
 - **Root Directory:** `frontend`
-- **Framework Preset:** Other (Static Site)
+- **Framework Preset:** Other (reads `frontend/vercel.json`: runs `node build-config.js` -> outputs `dist/`)
+- **Environment Variable:** add `API_URL` = `https://your-api.onrender.com` (also supports `NEXT_PUBLIC_API_URL`, `VITE_API_URL`, or `RENDER_API_URL`), then redeploy.
 
-After deploying, connect the frontend to your Render API in **one of two ways**:
-1. **In code (`frontend/config.js`):** set `window.FLIPPER_API_URL = "https://your-api.onrender.com";` and push, **or**
-2. **In browser:** click **🔌 API** in the top bar (or open `?api=https://your-api.onrender.com`) — saved in `localStorage`.
+You can also override it anytime in the browser via **🔌 API** (or `?api=https://your-api.onrender.com`).
 
 ---
 
