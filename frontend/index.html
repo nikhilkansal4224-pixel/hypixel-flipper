@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyBlock Bazaar Craft Flipper — Live Assistant</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #171f30;
+      --border: #253047;
+      --text: #e5ecf6;
+      --muted: #8b9bb4;
+      --gold: #f5b942;
+      --gold-dim: rgba(245, 185, 66, 0.14);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.14);
+      --purple: #c084fc;
+      --purple-dim: rgba(192, 132, 252, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 22px 48px;
+    }
+
+    /* Header & Profile Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(23, 31, 48, 0.96), rgba(16, 22, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: #1b2436;
+      image-rendering: pixelated;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-gold { background: var(--gold-dim); color: var(--gold); border-color: rgba(245, 185, 66, 0.3); }
+    .pill-green { background: var(--green-dim); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
+    .pill-blue { background: var(--blue-dim); color: var(--blue); border-color: rgba(96, 165, 250, 0.3); }
+    .pill-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 191, 36, 0.3); }
+    .pill-red { background: var(--red-dim); color: var(--red); border-color: rgba(248, 113, 113, 0.3); }
+    .pill-purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(192, 132, 252, 0.3); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="text"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #d99b26, #f5b942);
+      color: #111622;
+      border-color: #f5b942;
+    }
+    .btn-green {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    /* Profile Stats Strip */
+    .profile-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 5px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Main Layout: Table + Shopping List */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--gold); margin: 0; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 16px 0;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 8px 14px;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* Goal Roadmap */
+    .roadmap-box { padding: 16px; }
+    .progress-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #1b2436;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .step-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .alt-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid rgba(37, 48, 71, 0.8);
+      border-radius: 9px;
+    }
+    .alt-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .alt-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px dashed rgba(37, 48, 71, 0.6);
+      font-size: 0.81rem;
+    }
+    .alt-row:first-of-type { border-top: none; padding-top: 2px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.45);
+      white-space: nowrap;
+    }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.12s ease;
+    }
+    th.sortable:hover { color: var(--gold); }
+    th.sortable.active-sort { color: var(--gold); }
+    th.sortable.active-sort[data-sort-dir="asc"]::after { content: " ▲"; font-size: 0.68rem; }
+    th.sortable.active-sort[data-sort-dir="desc"]::after { content: " ▼"; font-size: 0.68rem; }
+    .tab-count {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .tab-btn.active .tab-count {
+      background: rgba(245, 185, 66, 0.22);
+      color: var(--gold);
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(37, 48, 71, 0.65);
+      vertical-align: top;
+    }
+    tr.flip-row:hover { background: rgba(255, 255, 255, 0.025); }
+    tr.details-row { background: rgba(11, 15, 23, 0.6); }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .item-meta {
+      color: var(--muted);
+      font-size: 0.77rem;
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .sub-num { color: var(--muted); font-size: 0.76rem; margin-top: 3px; }
+
+    .ing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+    .ing-table th, .ing-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(37, 48, 71, 0.5);
+    }
+
+    /* Shopping List Drawer */
+    .sidebar {
+      position: sticky;
+      top: 16px;
+    }
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-body { padding: 14px 16px; }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .qty-controls button { padding: 3px 8px; font-size: 0.8rem; }
+    .mat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(37, 48, 71, 0.7);
+      font-size: 0.84rem;
+    }
+    .summary-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(11, 15, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .status-banner.error { display: block; background: var(--red-dim); border: 1px solid var(--red); color: #fecaca; }
+    .status-banner.info { display: block; background: var(--blue-dim); border: 1px solid var(--blue); color: #dbeafe; }
+
+    footer {
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="banner" class="status-banner"></div>
+
+    <!-- Header / Profile Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img id="playerAvatar" class="avatar" src="" alt="Skin" />
+        <div>
+          <h1>
+            <span id="playerName">Loading...</span>
+            <span id="profileBadge" class="pill pill-gold">Profile</span>
+            <span id="taxBadge" class="pill pill-blue">BZ Tax: 1.25%</span>
+          </h1>
+          <div class="brand-sub" id="playerSub">
+            <span>Resolving SkyBlock profile...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <input id="usernameInput" type="text" placeholder="Switch Username / UUID" style="width: 175px;" />
+        <button id="refreshProfileBtn" title="Re-fetch profile_config.json from Mojang & SkyBlock APIs">↻ Refresh Profile</button>
+        <select id="budgetModeSelect" title="Choose coin budget filter">
+          <option value="liquid">Budget: Purse + Bank</option>
+          <option value="purse">Budget: Purse Only</option>
+        </select>
+        <button id="refreshMarketBtn" class="btn-primary">⚡ Refresh Market</button>
+        <button id="toggleApiBtn" title="Set Render / Custom API Backend URL">🔌 API</button>
+        <button id="stopServerBtn" title="Stop the local Craft Flipper server" style="border-color: rgba(248, 113, 113, 0.4); color: var(--red);">⏻ Stop Server</button>
+      </div>
+    </header>
+
+    <div id="apiConnectBar" style="display: none; margin-bottom: 14px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+      <div style="font-size: 0.84rem; color: var(--muted);">
+        <strong style="color: var(--text);">Backend API URL (Render):</strong>
+        <span id="apiStatusTxt">Same-origin local server</span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <input id="apiUrlInput" type="text" placeholder="https://your-api.onrender.com" style="width: 290px;" />
+        <button id="saveApiBtn" class="btn-primary">Connect</button>
+        <button id="resetApiBtn" class="btn-sm">Reset (Same-Origin)</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="profile-strip">
+      <div class="kpi">
+        <div class="kpi-label">Available Budget</div>
+        <div class="kpi-val" id="kpiBudget">—</div>
+        <div class="kpi-sub" id="kpiBudgetSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Eligible Profitable Flips</div>
+        <div class="kpi-val" id="kpiEligible">—</div>
+        <div class="kpi-sub" id="kpiEligibleSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top Craft Margin</div>
+        <div class="kpi-val pos" id="kpiTopFlip">—</div>
+        <div class="kpi-sub" id="kpiTopFlipSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Best Daily NPC Flip (640 Cap)</div>
+        <div class="kpi-val pos" id="kpiTopNpc">—</div>
+        <div class="kpi-sub" id="kpiTopNpcSub">—</div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="layout">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="crafts">BZ → BZ Craft Flips<span class="tab-count" id="tabCountCrafts">—</span></button>
+          <button class="tab-btn" data-tab="craft2npc">🔨 BZ → Craft → NPC<span class="tab-count" id="tabCountCraft2Npc">—</span></button>
+          <button class="tab-btn" data-tab="bz2npc">🏦 BZ → NPC Flips<span class="tab-count" id="tabCountBz2Npc">—</span></button>
+          <button class="tab-btn" data-tab="npc">🛒 NPC → BZ Daily Checklist<span class="tab-count" id="tabCountNpc">—</span></button>
+          <button class="tab-btn" data-tab="methods">⚡ Fast Money Methods<span class="tab-count" id="tabCountMethods">—</span></button>
+          <button class="tab-btn" data-tab="roadmap">🎯 Goal & Profit Roadmap</button>
+        </div>
+
+        <!-- Craft Flips Panel -->
+        <div id="tab-crafts">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="searchInput" type="text" placeholder="Search item or ingredient..." style="width: 210px;" />
+              <select id="categorySelect">
+                <option value="ALL">All Categories</option>
+              </select>
+              <select id="sortSelect">
+                <option value="profit_desc">Sort: Net Profit (High→Low)</option>
+                <option value="max_safe_profit_desc">Sort: Max Safe Profit (High→Low)</option>
+                <option value="max_profit_desc">Sort: Max Budget Profit (High→Low)</option>
+                <option value="profit_asc">Sort: Net Profit (Low→High)</option>
+                <option value="roi_desc">Sort: ROI % (High→Low)</option>
+                <option value="roi_asc">Sort: ROI % (Low→High)</option>
+                <option value="fast_desc">Sort: Fast Craft Profit</option>
+                <option value="instasell_desc">Sort: Insta-Sell Profit</option>
+                <option value="cost_asc">Sort: Material Cost (Low→High)</option>
+                <option value="cost_desc">Sort: Material Cost (High→Low)</option>
+                <option value="sell_desc">Sort: BZ Sell Price (High→Low)</option>
+                <option value="vol_desc">Sort: Daily Volume (High→Low)</option>
+                <option value="name_asc">Sort: Name (A→Z)</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-chip" title="Show only recipes with positive Buy Order net profit">
+                <input type="checkbox" id="profitableOnlyChk" checked /> Profitable Only
+              </label>
+              <label class="toggle-chip" title="Filter to crafts within your current Purse / Liquid budget">
+                <input type="checkbox" id="affordableOnlyChk" checked /> Affordable Only
+              </label>
+              <label class="toggle-chip" title="Hide low-volume Bazaar traps (&lt;500 weekly volume)">
+                <input type="checkbox" id="hideFlaggedChk" checked /> Safe Only
+              </label>
+              <label class="toggle-chip" title="Highlight Insta-Buy Fast Craft cost & profit instead of Buy Orders">
+                <input type="checkbox" id="fastCraftChk" /> Fast Craft (Insta-Buy)
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="name">Item & Category</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="vol">Type / Volume</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="cost">Material Cost</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="sell">BZ Sell & Tax</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="profit">Net Profit</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="maxprofit">Max Profit</th>
+                  <th class="sortable" data-sort-table="crafts" data-sort-col="roi">ROI %</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="flipsBody">
+                <tr><td colspan="8" style="text-align:center; padding: 36px; color: var(--muted);">Loading live market prices...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Goal & Profit Roadmap Panel -->
+        <div id="tab-roadmap" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select id="goalTypeSelect">
+                <option value="coins">Coin Goal</option>
+                <option value="item">Target SkyBlock Item</option>
+              </select>
+              <input id="goalValueInput" type="text" list="goalItemsList" value="100M" placeholder="e.g. 100M or Hyperion" style="width: 220px;" />
+              <datalist id="goalItemsList"></datalist>
+              <button id="planRoadmapBtn" class="btn-primary">🎯 Plan Roadmap</button>
+              <button id="refreshPurseBtn" class="btn-green" title="Re-fetch live SkyBlock purse & bank via UUID">↻ Refresh Purse</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-chip" title="Include instant BZ→NPC (200M cap) and daily NPC→BZ (640 cap) flips in roadmap steps">
+                <input type="checkbox" id="roadmapNpcChk" checked /> Include BZ↔NPC Flips
+              </label>
+              <select id="roadmapAltsSelect" title="Number of alternative flips shown per step">
+                <option value="3" selected>3 Alternatives / Step</option>
+                <option value="5">5 Alternatives / Step</option>
+                <option value="0">Hide Alternatives</option>
+              </select>
+              <button id="resetOverridesBtn" class="btn-sm" style="display: none;">↺ Reset Custom Steps</button>
+            </div>
+          </div>
+
+          <div class="roadmap-box">
+            <div class="preset-row">
+              <span style="font-size: 0.78rem; color: var(--muted); align-self: center;">Quick Goals:</span>
+              <button class="btn-sm" onclick="setGoalPreset('coins', '50M')">50M Coins</button>
+              <button class="btn-sm" onclick="setGoalPreset('coins', '100M')">100M Coins</button>
+              <button class="btn-sm" onclick="setGoalPreset('item', 'Giant\'s Sword')">Giant's Sword</button>
+              <button class="btn-sm" onclick="setGoalPreset('item', 'Terminator')">Terminator</button>
+              <button class="btn-sm" onclick="setGoalPreset('item', 'Hyperion')">Hyperion</button>
+              <button class="btn-sm" onclick="setGoalPreset('item', 'Divan\'s Drill')">Divan's Drill</button>
+            </div>
+
+            <div id="roadmapProgressWrap" class="progress-wrap" style="margin-top: 12px;">
+              <div style="color: var(--muted); font-size: 0.85rem;">Loading profit roadmap...</div>
+            </div>
+
+            <div id="roadmapMixWrap" style="margin-bottom: 14px;"></div>
+
+            <div id="roadmapStepsWrap"></div>
+          </div>
+        </div>
+
+        <!-- BZ -> Craft -> NPC Panel -->
+        <div id="tab-craft2npc" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="craft2npcSearch" type="text" placeholder="Search item or ingredient..." style="width: 210px;" />
+              <select id="craft2npcCatSelect">
+                <option value="ALL">All Categories</option>
+              </select>
+              <select id="craft2npcSortSelect">
+                <option value="max_safe_profit_desc">Sort: Max Safe Profit (High→Low)</option>
+                <option value="max_profit_desc">Sort: Max Budget Profit (High→Low)</option>
+                <option value="profit_desc">Sort: Net Profit / Craft (High→Low)</option>
+                <option value="roi_desc">Sort: ROI % (High→Low)</option>
+                <option value="fast_desc">Sort: Fast Craft Profit</option>
+                <option value="cost_asc">Sort: Material Cost (Low→High)</option>
+                <option value="npc_desc">Sort: NPC Sell Price (High→Low)</option>
+                <option value="vol_desc">Sort: Input Volume (High→Low)</option>
+                <option value="stackable_desc">Sort: Stackable First</option>
+                <option value="name_asc">Sort: Name (A→Z)</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-chip" title="Filter to crafts within your current Purse / Liquid budget">
+                <input type="checkbox" id="craft2npcAffordableOnly" checked /> Affordable Only
+              </label>
+              <label class="toggle-chip" title="Hide recipes with low-volume Bazaar input ingredients (&lt;500/wk)">
+                <input type="checkbox" id="craft2npcSafeOnly" checked /> Safe Inputs Only
+              </label>
+              <label class="toggle-chip" title="Show only crafts immediately profitable via Insta-Buy">
+                <input type="checkbox" id="craft2npcInstaOnly" /> Insta-Buy Profitable
+              </label>
+              <label class="toggle-chip" title="Hide unstackable crafted items (1 per slot)">
+                <input type="checkbox" id="craft2npcStackableOnly" /> Stackable Only
+              </label>
+            </div>
+            <div class="muted" id="craft2npcSummaryTxt" style="font-size: 0.82rem;">
+              Buy BZ raw materials → Craft → Sell tax-free to NPC (200M/day limit)
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="name">Item & Category</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="vol">Channel / Input Vol</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="cost">Material Cost (BZ)</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="npc">NPC Sell (0% Tax)</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="profit">Net Profit / Craft</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="maxprofit">Max Profit</th>
+                  <th class="sortable" data-sort-table="craft2npc" data-sort-col="roi">ROI %</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="craft2npcBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BZ -> NPC Flips Panel -->
+        <div id="tab-bz2npc" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="bz2npcSearch" type="text" placeholder="Search BZ -> NPC item..." style="width: 210px;" />
+              <select id="bz2npcSortSelect">
+                <option value="batch_desc">Sort: Total Batch Profit (High→Low)</option>
+                <option value="stackable_desc">Sort: Stackable First</option>
+                <option value="insta_profit_desc">Sort: Insta-Buy Profit/Item</option>
+                <option value="order_profit_desc">Sort: Buy-Order Profit/Item</option>
+                <option value="roi_desc">Sort: Best ROI %</option>
+                <option value="qty_desc">Sort: Max Affordable Qty</option>
+                <option value="npc_desc">Sort: NPC Sell Price (High→Low)</option>
+                <option value="insta_price_asc">Sort: BZ Insta-Buy (Low→High)</option>
+                <option value="order_price_asc">Sort: BZ Buy-Order (Low→High)</option>
+                <option value="vol_desc">Sort: Daily Volume</option>
+                <option value="name_asc">Sort: Name (A→Z)</option>
+              </select>
+              <label class="toggle-chip" title="Show only items immediately profitable via Insta-Buy right now">
+                <input type="checkbox" id="bz2npcInstaOnly" /> Insta-Buy Profitable Only
+              </label>
+              <label class="toggle-chip" title="Hide unstackable items (1 per inventory slot)">
+                <input type="checkbox" id="bz2npcStackableOnly" /> Stackable Only
+              </label>
+            </div>
+            <div class="muted" id="bz2npcSummaryTxt" style="font-size: 0.82rem;">
+              Zero-tax instant floor • Capped at 200M/day NPC sell limit
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="name">Item Name</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="insta_price">BZ Insta-Buy</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="order_price">BZ Buy-Order</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="npc">NPC Sell Price</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="profit_each">Profit / Item</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="qty">Max Qty (Purse / 200M Cap)</th>
+                  <th class="sortable" data-sort-table="bz2npc" data-sort-col="batch">Total Batch Profit</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bz2npcBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NPC -> BZ Daily Checklist Panel -->
+        <div id="tab-npc" style="display: none;">
+          <div class="toolbar">
+            <div class="muted" id="npcChecklistSummary" style="font-size: 0.85rem;">
+              Buy up to <strong>640 units/day</strong> per Hub NPC merchant and sell on Bazaar (after tax).
+            </div>
+            <div class="toolbar-group">
+              <select id="npcSortSelect">
+                <option value="profit_desc">Sort: Daily Net Profit (High→Low)</option>
+                <option value="insta_profit_desc">Sort: Daily Insta-Sell Profit</option>
+                <option value="roi_desc">Sort: ROI % (High→Low)</option>
+                <option value="cost_asc">Sort: Daily Cost (Low→High)</option>
+                <option value="cost_desc">Sort: Daily Cost (High→Low)</option>
+                <option value="offer_desc">Sort: BZ Sell Offer (High→Low)</option>
+                <option value="name_asc">Sort: Item Name (A→Z)</option>
+              </select>
+              <label class="toggle-chip">
+                <input type="checkbox" id="npcProfitableOnly" checked /> Profitable Only
+              </label>
+              <button id="resetNpcChecklistBtn" class="btn-sm">Reset Today's Checks</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Done</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="name">Item</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="merchant">Merchant</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="npc_price">NPC Price</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="offer">BZ Sell Offer</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="insta_sell">BZ Insta-Sell</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="cost">Daily Cost (640x)</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="profit">Daily Net Profit</th>
+                  <th class="sortable" data-sort-table="npc" data-sort-col="roi">ROI %</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="npcBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Fast Money Methods Knowledge Base Panel -->
+        <div id="tab-methods" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select id="methodsCatSelect">
+                <option value="ALL">All Categories</option>
+              </select>
+              <select id="methodsSortSelect">
+                <option value="fit_desc">Sort: Best Profile Fit</option>
+                <option value="cat_asc">Sort: Category</option>
+                <option value="name_asc">Sort: Method Name (A→Z)</option>
+                <option value="unlocked_desc">Sort: Unlocked First</option>
+              </select>
+              <label class="toggle-chip">
+                <input type="checkbox" id="methodsUnlockedOnly" /> Unlocked for Profile Only
+              </label>
+            </div>
+            <div class="muted" id="methodsExcludedTxt" style="font-size: 0.78rem;">
+              Excluded: AH Flipping, Forge Timers, Passive Minions, Kat Upgrades, Long-Term Investments
+            </div>
+          </div>
+          <div id="methodsBody" style="padding: 16px;"></div>
+        </div>
+      </div>
+
+      <!-- Shopping List Sidebar -->
+      <aside class="card sidebar">
+        <div class="sidebar-header">
+          <div>
+            <strong>🛒 Craft Shopping List</strong>
+            <div style="font-size: 0.76rem; color: var(--muted);">Queued crafts & aggregated materials</div>
+          </div>
+          <button id="clearCartBtn" class="btn-sm">Clear</button>
+        </div>
+        <div class="sidebar-body">
+          <div id="cartQueue">
+            <div style="color: var(--muted); font-size: 0.84rem; padding: 12px 0;">
+              Click <strong>+ Queue</strong> on any flip to build an aggregated material shopping list.
+            </div>
+          </div>
+
+          <div id="cartMaterials" style="margin-top: 14px;"></div>
+          <div id="cartSummary" class="summary-box" style="display: none;"></div>
+          <button id="copyListBtn" class="btn-green" style="width: 100%; margin-top: 10px; display: none;">
+            📋 Copy Shopping List
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div>
+        Data sources: <a href="https://api.hypixel.net/" target="_blank" rel="noreferrer">Hypixel Public Bazaar API</a> •
+        <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO" target="_blank" rel="noreferrer">NotEnoughUpdates Item Repo</a> •
+        Profile data powered by <a href="https://eliteskyblock.com/" target="_blank" rel="noreferrer">EliteSkyblock</a> &amp; Mojang API.
+      </div>
+      <div id="lastUpdatedText">Market: —</div>
+    </footer>
+  </div>
+
+  <script src="/config.js"></script>
+  <script>
+    const normalizeApiBase = (raw) => String(raw || "").trim().replace(/\/+$/, "");
+    const resolveInitialApiBase = () => {
+      try {
+        const qp = new URLSearchParams(window.location.search).get("api");
+        if (qp !== null && qp.trim()) {
+          const clean = normalizeApiBase(qp);
+          localStorage.setItem("sb_api_base", clean);
+          return clean;
+        }
+        const saved = localStorage.getItem("sb_api_base");
+        if (saved !== null && saved.trim()) return normalizeApiBase(saved);
+      } catch (_) {}
+      return normalizeApiBase(window.FLIPPER_API_URL || "");
+    };
+    const loadSavedCart = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem("sb_flip_cart") || "[]");
+        return new Map(Array.isArray(raw) ? raw : []);
+      } catch (_) {
+        return new Map();
+      }
+    };
+    const saveCart = () => {
+      try {
+        localStorage.setItem("sb_flip_cart", JSON.stringify(Array.from(state.cart.entries())));
+      } catch (_) {}
+    };
+
+    const state = {
+      data: null,
+      roadmapData: null,
+      roadmapExpanded: new Set(),
+      roadmapAltExpanded: new Set(),
+      stepOverrides: {},
+      expanded: new Set(),
+      craft2npcExpanded: new Set(),
+      cart: new Map(), // id -> qty
+      activeTab: "crafts",
+      activeUser: (() => { try { return localStorage.getItem("sb_active_user") || ""; } catch (_) { return ""; } })(),
+      apiBase: resolveInitialApiBase(),
+    };
+    state.cart = loadSavedCart();
+    const apiUrl = (path) => `${state.apiBase}${path}`;
+    const isRemoteHost = () => !["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+
+    const fmtCoins = (n) => {
+      if (n === null || n === undefined || Number.isNaN(n)) return "—";
+      const abs = Math.abs(n);
+      if (abs >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (abs >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (abs >= 1e3) return Math.round(n).toLocaleString();
+      return Number(n).toFixed(1).replace(/\.0$/, "");
+    };
+    const fmtExact = (n) => (n === null || n === undefined ? "—" : Math.round(n).toLocaleString() + "c");
+
+    function showBanner(msg, type = "info") {
+      const el = document.getElementById("banner");
+      el.className = `status-banner ${type}`;
+      el.textContent = msg;
+      if (type === "info") {
+        setTimeout(() => {
+          if (el.textContent === msg) el.className = "status-banner";
+        }, 4500);
+      }
+    }
+
+    async function loadFlips(forceRefresh = false) {
+      const budgetMode = document.getElementById("budgetModeSelect").value;
+      const btn = document.getElementById("refreshMarketBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Fetching...";
+      try {
+        const userParam = state.activeUser ? `&user=${encodeURIComponent(state.activeUser)}` : "";
+        const res = await fetch(apiUrl(`/api/flips?refresh=${forceRefresh ? "1" : "0"}&budget=${budgetMode}${userParam}`));
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to fetch market data");
+        state.data = json;
+        const stopBtn = document.getElementById("stopServerBtn");
+        if (stopBtn) stopBtn.style.display = (json.runtime === "local" && !state.apiBase) ? "inline-block" : "none";
+        updateApiStatusUi();
+        renderAll();
+        if (forceRefresh) showBanner("Live Hypixel Bazaar market data refreshed.", "info");
+      } catch (err) {
+        if (isRemoteHost() && !state.apiBase) {
+          document.getElementById("apiConnectBar").style.display = "flex";
+          showBanner("Set your Render API URL above (e.g. https://your-api.onrender.com) to connect the Vercel frontend.", "error");
+        } else {
+          showBanner("Error: " + err.message, "error");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Refresh Market";
+      }
+    }
+
+    async function refreshProfile() {
+      const btn = document.getElementById("refreshProfileBtn");
+      const entered = document.getElementById("usernameInput").value.trim();
+      const identifier = entered || state.activeUser || null;
+      const budget_mode = document.getElementById("budgetModeSelect").value;
+      btn.disabled = true;
+      btn.textContent = "⏳ Refreshing...";
+      try {
+        const res = await fetch(apiUrl("/api/refresh-profile"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier, budget_mode }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to refresh profile");
+        state.data = json;
+        if (json.profile && json.profile.username) {
+          state.activeUser = json.profile.username;
+          try { localStorage.setItem("sb_active_user", state.activeUser); } catch (_) {}
+        }
+        document.getElementById("usernameInput").value = "";
+        renderAll();
+        loadRoadmap(false);
+        showBanner(`Profile synced for ${json.profile.username} (${json.profile.active_profile.profile_name})!`, "info");
+      } catch (err) {
+        showBanner("Profile error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Refresh Profile";
+      }
+    }
+
+    function updateTabCounts() {
+      const a = (state.data || {}).analysis || {};
+      const fm = (state.data || {}).fast_methods || {};
+      const craftsCnt = (a.summary || {}).unlocked_affordable_safe_profitable ?? (a.flips || []).filter((f) => f.affordable && f.is_safe && f.buy_order_profit > 0).length;
+      const craft2NpcCnt = (a.craft_to_npc_summary || {}).total_profitable ?? (a.craft_to_npc || []).length;
+      const bz2NpcCnt = (a.bz_to_npc_summary || {}).total_profitable ?? (a.bz_to_npc || []).length;
+      const npcCnt = (a.npc_to_bz_summary || {}).profitable_count ?? 0;
+      const methCnt = fm.matched_count ?? 0;
+      document.getElementById("tabCountCrafts").textContent = craftsCnt;
+      document.getElementById("tabCountCraft2Npc").textContent = craft2NpcCnt;
+      document.getElementById("tabCountBz2Npc").textContent = bz2NpcCnt;
+      document.getElementById("tabCountNpc").textContent = npcCnt;
+      document.getElementById("tabCountMethods").textContent = methCnt;
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      renderProfileAndKPIs();
+      updateTabCounts();
+      populateCategories();
+      renderFlipsTable();
+      renderCraftToNpcTable();
+      renderBzToNpcTable();
+      renderNpcTable();
+      renderFastMethods();
+      renderCart();
+    }
+
+    function renderProfileAndKPIs() {
+      const { profile, analysis } = state.data;
+      const econ = profile.economy || {};
+      const mining = profile.mining || {};
+      const slayers = profile.slayers || {};
+      const prof = profile.active_profile || {};
+      const upg = profile.upgrades || {};
+
+      document.getElementById("playerAvatar").src = `https://mc-heads.net/avatar/${profile.uuid}/64`;
+      document.getElementById("playerName").textContent = profile.username;
+      document.getElementById("profileBadge").textContent =
+        `${prof.profile_name || "Unknown"} • SB Lv ${prof.skyblock_level || "?"}`;
+      document.getElementById("taxBadge").textContent =
+        `BZ Tax: ${(upg.bazaar_tax_rate * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}%`;
+
+      const slayerTxt = ["zombie", "spider", "wolf", "enderman"]
+        .map((s) => `${s[0].toUpperCase() + s.slice(1)} ${(slayers[s] || {}).level || 0}`)
+        .join(" / ");
+      const cataLvl = ((profile.dungeons || {}).catacombs_level) || 0;
+      document.getElementById("playerSub").innerHTML = `
+        <span>Purse: <strong>${fmtCoins(econ.purse)}c</strong></span>
+        <span>Bank: <strong>${fmtCoins(econ.bank_balance)}c</strong></span>
+        <span>HotM: <strong>${mining.hotm_level || 0}</strong></span>
+        <span>Cata: <strong>${cataLvl}</strong></span>
+        <span>Slayers: <strong>${slayerTxt}</strong></span>
+      `;
+
+      document.getElementById("kpiBudget").textContent = fmtExact(analysis.budget_coins);
+      document.getElementById("kpiBudgetSub").textContent =
+        analysis.budget_mode === "purse" ? "Purse only mode" : `Purse (${fmtCoins(econ.purse)}) + Bank (${fmtCoins(econ.bank_balance)})`;
+
+      document.getElementById("kpiEligible").textContent =
+        `${analysis.summary.unlocked_affordable_safe_profitable} / ${analysis.summary.unlocked_recipes}`;
+      document.getElementById("kpiEligibleSub").textContent =
+        `${analysis.summary.unlocked_recipes} unlocked • ${analysis.summary.locked_hidden} locked hidden (${analysis.summary.total_catalog_recipes} BZ total)`;
+
+      const safeTop = analysis.flips.find((f) => f.affordable && f.is_safe && f.buy_order_profit > 0);
+      if (safeTop) {
+        document.getElementById("kpiTopFlip").textContent = `+${fmtCoins(safeTop.buy_order_profit)}c`;
+        document.getElementById("kpiTopFlipSub").textContent = `${safeTop.name} (${safeTop.buy_order_roi.toFixed(1)}% ROI)`;
+      } else {
+        document.getElementById("kpiTopFlip").textContent = "—";
+        document.getElementById("kpiTopFlipSub").textContent = "No matching flips";
+      }
+
+      const topNpc = analysis.npc_arbitrage[0];
+      if (topNpc && topNpc.profitable) {
+        document.getElementById("kpiTopNpc").textContent = `+${fmtCoins(topNpc.daily_profit)}c/day`;
+        document.getElementById("kpiTopNpcSub").textContent = `${topNpc.name} @ ${topNpc.merchant}`;
+      } else {
+        document.getElementById("kpiTopNpc").textContent = "—";
+        document.getElementById("kpiTopNpcSub").textContent = "None profitable";
+      }
+
+      const ts = new Date(analysis.generated_at).toLocaleTimeString();
+      document.getElementById("lastUpdatedText").textContent =
+        `Bazaar & Items updated ${ts} • Fast & Instant Methods Only (No AH/Forge/Minions)`;
+    }
+
+    function populateCategories() {
+      const sel = document.getElementById("categorySelect");
+      const current = sel.value;
+      const cats = Array.from(new Set(state.data.analysis.flips.map((f) => f.category))).sort();
+      sel.innerHTML = `<option value="ALL">All Categories</option>` +
+        cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      if (cats.includes(current)) sel.value = current;
+
+      const cnSel = document.getElementById("craft2npcCatSelect");
+      const cnCur = cnSel.value;
+      const cnCats = Array.from(new Set((state.data.analysis.craft_to_npc || []).map((f) => f.category))).sort();
+      cnSel.innerHTML = `<option value="ALL">All Categories</option>` +
+        cnCats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      if (cnCats.includes(cnCur)) cnSel.value = cnCur;
+    }
+
+    function getFilteredFlips() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categorySelect").value;
+      const profitableOnly = document.getElementById("profitableOnlyChk").checked;
+      const affordableOnly = document.getElementById("affordableOnlyChk").checked;
+      const safeOnly = document.getElementById("hideFlaggedChk").checked;
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let list = state.data.analysis.flips.filter((f) => {
+        if (profitableOnly && (fastModeProfit(f) <= 0)) return false;
+        if (affordableOnly && !f.affordable) return false;
+        if (safeOnly && !f.is_safe) return false;
+        if (cat !== "ALL" && f.category !== cat) return false;
+        if (q) {
+          const hay = (f.name + " " + f.category + " " + f.ingredients.map((i) => i.name).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === "max_safe_profit_desc") {
+          const av = fastCraftChecked() ? a.max_safe_fast_profit : a.max_safe_profit;
+          const bv = fastCraftChecked() ? b.max_safe_fast_profit : b.max_safe_profit;
+          return bv - av;
+        }
+        if (sortBy === "max_safe_profit_asc") {
+          const av = fastCraftChecked() ? a.max_safe_fast_profit : a.max_safe_profit;
+          const bv = fastCraftChecked() ? b.max_safe_fast_profit : b.max_safe_profit;
+          return av - bv;
+        }
+        if (sortBy === "max_profit_desc") {
+          const av = fastCraftChecked() ? a.max_fast_profit_budget : a.max_profit_budget;
+          const bv = fastCraftChecked() ? b.max_fast_profit_budget : b.max_profit_budget;
+          return bv - av;
+        }
+        if (sortBy === "profit_asc") return a.buy_order_profit - b.buy_order_profit;
+        if (sortBy === "roi_desc") return b.buy_order_roi - a.buy_order_roi;
+        if (sortBy === "roi_asc") return a.buy_order_roi - b.buy_order_roi;
+        if (sortBy === "fast_desc") return b.insta_buy_profit - a.insta_buy_profit;
+        if (sortBy === "instasell_desc") return (b.insta_sell_profit ?? -1e15) - (a.insta_sell_profit ?? -1e15);
+        if (sortBy === "cost_asc") return a.buy_order_cost - b.buy_order_cost;
+        if (sortBy === "cost_desc") return b.buy_order_cost - a.buy_order_cost;
+        if (sortBy === "sell_desc") return b.sell_price - a.sell_price;
+        if (sortBy === "sell_asc") return a.sell_price - b.sell_price;
+        if (sortBy === "vol_desc") return b.daily_volume - a.daily_volume;
+        if (sortBy === "vol_asc") return a.daily_volume - b.daily_volume;
+        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+        if (sortBy === "name_desc") return b.name.localeCompare(a.name);
+        return b.buy_order_profit - a.buy_order_profit;
+      });
+      return list;
+    }
+
+    function fastCraftChecked() {
+      return document.getElementById("fastCraftChk").checked;
+    }
+
+    function fastModeProfit(f) {
+      return fastCraftChecked() ? f.insta_buy_profit : f.buy_order_profit;
+    }
+
+    function renderFlipsTable() {
+      const tbody = document.getElementById("flipsBody");
+      const fastMode = document.getElementById("fastCraftChk").checked;
+      const flips = getFilteredFlips();
+
+      if (!flips.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--muted);">No unlocked recipes match the active filters.</td></tr>`;
+        return;
+      }
+
+      const rows = [];
+      for (const f of flips) {
+        const isExp = state.expanded.has(f.id);
+        const primaryCost = fastMode ? f.insta_buy_cost : f.buy_order_cost;
+        const primaryProfit = fastMode ? f.insta_buy_profit : f.buy_order_profit;
+        const primaryRoi = fastMode ? f.insta_buy_roi : f.buy_order_roi;
+        const maxSafeBatch = Math.max(1, fastMode ? Math.min(f.max_crafts_fast || 0, f.safe_daily_crafts || 0) : (f.max_safe_crafts || 0));
+        const maxBudgetBatch = Math.max(1, fastMode ? (f.max_crafts_fast || 0) : (f.max_crafts_with_budget || 0));
+        const maxSafeProfit = fastMode ? (f.max_safe_fast_profit || 0) : (f.max_safe_profit || 0);
+        const maxBudgetProfit = fastMode ? (f.max_fast_profit_budget || 0) : (f.max_profit_budget || 0);
+        const queueMaxQty = (fastMode ? f.max_crafts_fast : f.max_crafts_with_budget) > 0 ? maxSafeBatch : maxBudgetBatch;
+
+        const badges = [];
+        if (f.output_qty > 1) badges.push(`<span class="pill pill-blue">x${f.output_qty}</span>`);
+        if (f.forge_hours) {
+          const effH = f.effective_forge_hours ?? f.forge_hours;
+          badges.push(`<span class="pill pill-purple" title="Base ${f.forge_hours}h → ${effH}h with Quick Forge (${fmtCoins(f.profit_per_forge_hour)}c/slot-hr)">Forge ${effH}h</span>`);
+        }
+        if (f.npc_arbitrage.beneficial) {
+          badges.push(`<span class="pill pill-green" title="${f.npc_arbitrage.notes.join(' | ')}">NPC Arb -${fmtCoins(f.npc_arbitrage.savings)}c</span>`);
+        }
+        if (!f.affordable) badges.push(`<span class="pill pill-amber">Over Budget</span>`);
+        for (const fl of f.flags) {
+          const cls = fl.severity === "hard" ? "pill-red" : "pill-amber";
+          badges.push(`<span class="pill ${cls}" title="${fl.message}">⚠ ${fl.code.replace(/_/g, " ")}</span>`);
+        }
+
+        const taxDesc = `${(f.tax_breakdown.tax_rate * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}% BZ tax`;
+
+        rows.push(`
+          <tr class="flip-row">
+            <td>
+              <div class="item-title">
+                <span>${f.name}</span>
+                ${badges.join("")}
+              </div>
+              <div class="item-meta">
+                <span>${f.category}</span>
+                <span>• Max w/ budget: <strong>${f.max_crafts_with_budget}x</strong></span>
+              </div>
+            </td>
+            <td class="num">
+              <span class="pill ${f.recipe_type === "forge" ? "pill-purple" : "pill-blue"}">
+                ${f.recipe_type === "forge" ? "Forge" : "Craft"}
+              </span>
+              <div class="sub-num">${f.volume_label}</div>
+            </td>
+            <td class="num">
+              <div><strong>${fmtExact(primaryCost)}</strong></div>
+              <div class="sub-num">
+                ${fastMode ? `Buy Order: ${fmtCoins(f.buy_order_cost)}c` : `Fast Craft: ${fmtCoins(f.insta_buy_cost)}c`}
+              </div>
+            </td>
+            <td class="num">
+              <div>${fmtExact(f.sell_price)}</div>
+              <div class="sub-num">-${fmtCoins(f.taxes_and_fees)}c (${taxDesc})</div>
+            </td>
+            <td class="num">
+              <div class="${primaryProfit >= 0 ? "pos" : "neg"}">
+                ${primaryProfit >= 0 ? "+" : ""}${fmtExact(primaryProfit)}
+              </div>
+              <div class="sub-num">
+                ${fastMode ? `Buy Order: ${f.buy_order_profit >= 0 ? "+" : ""}${fmtCoins(f.buy_order_profit)}c` : `Fast Craft: ${f.insta_buy_profit >= 0 ? "+" : ""}${fmtCoins(f.insta_buy_profit)}c`}
+                ${f.insta_sell_profit !== null ? ` • InstaSell: ${f.insta_sell_profit >= 0 ? "+" : ""}${fmtCoins(f.insta_sell_profit)}c` : ""}
+              </div>
+            </td>
+            <td class="num">
+              <div class="${maxSafeProfit >= 0 ? "pos" : "neg"}">
+                ${maxSafeProfit >= 0 ? "+" : ""}${fmtCoins(maxSafeProfit)}c
+              </div>
+              <div class="sub-num" title="Max budget profit if 100% of purse spent (${maxBudgetBatch}x)">
+                Safe ${maxSafeBatch}x • Budget: ${maxBudgetProfit >= 0 ? "+" : ""}${fmtCoins(maxBudgetProfit)}c
+              </div>
+            </td>
+            <td class="num">
+              <span class="${primaryRoi >= 0 ? "pos" : "neg"}">${primaryRoi >= 0 ? "+" : ""}${primaryRoi.toFixed(1)}%</span>
+            </td>
+            <td class="num">
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn-sm btn-green" onclick="addToCart('craft', '${f.id}', 1)">+ Queue</button>
+                <button class="btn-sm" title="Queue ${queueMaxQty}x (safe budget & liquidity max)" onclick="addToCart('craft', '${f.id}', ${queueMaxQty})">+ Max (${queueMaxQty}x)</button>
+                <button class="btn-sm" onclick="toggleExpand('${f.id}')">${isExp ? "Hide" : "Recipe"}</button>
+              </div>
+            </td>
+          </tr>
+        `);
+
+        if (isExp) {
+          const ingRows = f.ingredients.map((i) => `
+            <tr>
+              <td>${i.name}</td>
+              <td class="num">${i.qty.toLocaleString()}x</td>
+              <td>${i.source}</td>
+              <td class="num">${fmtExact(i.buy_order_total)} <span class="sub-num">(${i.buy_order_unit}c/ea)</span></td>
+              <td class="num">${fmtExact(i.insta_buy_total)} <span class="sub-num">(${i.insta_buy_unit}c/ea)</span></td>
+            </tr>
+          `).join("");
+
+          const flagNotes = f.flags.length
+            ? `<div style="margin-top:8px; color:var(--amber); font-size:0.8rem;">${f.flags.map((x) => "• " + x.message).join("<br>")}</div>`
+            : "";
+          const npcNote = f.npc_arbitrage.beneficial
+            ? `<div style="margin-top:6px; color:var(--green); font-size:0.8rem;">💡 NPC Arbitrage: ${f.npc_arbitrage.notes.join("; ")} (Assisted Cost: ${fmtExact(f.npc_arbitrage.assisted_cost)}, Max ${f.npc_arbitrage.max_crafts_daily_cap}x/day)</div>`
+            : "";
+
+          rows.push(`
+            <tr class="details-row">
+              <td colspan="8">
+                <table class="ing-table">
+                  <thead>
+                    <tr>
+                      <th>Ingredient</th>
+                      <th>Qty</th>
+                      <th>Source</th>
+                      <th>Buy Order Cost</th>
+                      <th>Fast Craft (Insta-Buy)</th>
+                    </tr>
+                  </thead>
+                  <tbody>${ingRows}</tbody>
+                </table>
+                ${npcNote}
+                ${flagNotes}
+              </td>
+            </tr>
+          `);
+        }
+      }
+      tbody.innerHTML = rows.join("");
+    }
+
+    function getNpcCheckKey() {
+      const today = new Date().toISOString().slice(0, 10);
+      return `npc_daily_checks_${today}`;
+    }
+
+    function getNpcCheckedSet() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(getNpcCheckKey()) || "[]"));
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    window.toggleNpcCheck = (itemId) => {
+      const s = getNpcCheckedSet();
+      if (s.has(itemId)) s.delete(itemId);
+      else s.add(itemId);
+      localStorage.setItem(getNpcCheckKey(), JSON.stringify(Array.from(s)));
+      renderNpcTable();
+    };
+
+    function renderCraftToNpcTable() {
+      const tbody = document.getElementById("craft2npcBody");
+      const sumEl = document.getElementById("craft2npcSummaryTxt");
+      const q = document.getElementById("craft2npcSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("craft2npcCatSelect").value;
+      const affordableOnly = document.getElementById("craft2npcAffordableOnly").checked;
+      const safeOnly = document.getElementById("craft2npcSafeOnly").checked;
+      const instaOnly = document.getElementById("craft2npcInstaOnly").checked;
+      const stackableOnly = document.getElementById("craft2npcStackableOnly").checked;
+      const sortBy = document.getElementById("craft2npcSortSelect").value;
+      const fastMode = fastCraftChecked();
+      const summary = state.data.analysis.craft_to_npc_summary || {};
+
+      let items = (state.data.analysis.craft_to_npc || []).filter((f) => {
+        if (affordableOnly && !f.affordable) return false;
+        if (safeOnly && !f.is_safe) return false;
+        if (instaOnly && !f.instant_profitable) return false;
+        if (stackableOnly && f.stackable === false) return false;
+        if (cat !== "ALL" && f.category !== cat) return false;
+        if (q) {
+          const hay = (f.name + " " + f.id + " " + f.category + " " + f.ingredients.map((i) => i.name).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      items.sort((a, b) => {
+        if (sortBy === "stackable_desc") {
+          const sd = Number(b.stackable !== false) - Number(a.stackable !== false);
+          return sd || (b.max_stack_size || 64) - (a.max_stack_size || 64) || b.max_safe_profit - a.max_safe_profit;
+        }
+        if (sortBy === "max_safe_profit_asc") {
+          const av = fastMode ? a.max_safe_fast_profit : a.max_safe_profit;
+          const bv = fastMode ? b.max_safe_fast_profit : b.max_safe_profit;
+          return av - bv;
+        }
+        if (sortBy === "max_profit_desc") {
+          const av = fastMode ? a.max_fast_profit_budget : a.max_profit_budget;
+          const bv = fastMode ? b.max_fast_profit_budget : b.max_profit_budget;
+          return bv - av;
+        }
+        if (sortBy === "profit_desc") return b.buy_order_profit - a.buy_order_profit;
+        if (sortBy === "profit_asc") return a.buy_order_profit - b.buy_order_profit;
+        if (sortBy === "roi_desc") return b.buy_order_roi - a.buy_order_roi;
+        if (sortBy === "roi_asc") return a.buy_order_roi - b.buy_order_roi;
+        if (sortBy === "fast_desc") return b.insta_buy_profit - a.insta_buy_profit;
+        if (sortBy === "cost_asc") return a.buy_order_cost - b.buy_order_cost;
+        if (sortBy === "cost_desc") return b.buy_order_cost - a.buy_order_cost;
+        if (sortBy === "npc_desc") return b.npc_sell_price - a.npc_sell_price;
+        if (sortBy === "npc_asc") return a.npc_sell_price - b.npc_sell_price;
+        if (sortBy === "vol_desc") return b.daily_volume - a.daily_volume;
+        if (sortBy === "vol_asc") return a.daily_volume - b.daily_volume;
+        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+        if (sortBy === "name_desc") return b.name.localeCompare(a.name);
+        const av = fastMode ? a.max_safe_fast_profit : a.max_safe_profit;
+        const bv = fastMode ? b.max_safe_fast_profit : b.max_safe_profit;
+        return bv - av;
+      });
+
+      sumEl.innerHTML = `<strong>${summary.total_profitable || 0}</strong> unlocked profitable • <strong>${summary.instant_profitable_count || 0}</strong> Insta-Craft • <strong>${summary.non_bazaar_profitable_count || 0}</strong> NPC-only outputs • 200M/day cap`;
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--muted);">No unlocked Craft → NPC recipes match the active filters.</td></tr>`;
+        return;
+      }
+
+      const rows = [];
+      for (const f of items.slice(0, 120)) {
+        const isExp = state.craft2npcExpanded.has(f.id);
+        const useFast = fastMode || (!f.order_profitable && f.instant_profitable);
+        const primaryCost = useFast ? f.insta_buy_cost : f.buy_order_cost;
+        const primaryProfit = useFast ? f.insta_buy_profit : f.buy_order_profit;
+        const primaryRoi = useFast ? f.insta_buy_roi : f.buy_order_roi;
+        const maxSafeBatch = Math.max(1, useFast ? (f.max_safe_crafts_fast || 0) : (f.max_safe_crafts || 0));
+        const maxBudgetBatch = Math.max(1, useFast ? (f.max_crafts_fast || 0) : (f.max_crafts_with_budget || 0));
+        const maxSafeProfit = useFast ? (f.max_safe_fast_profit || 0) : (f.max_safe_profit || 0);
+        const maxBudgetProfit = useFast ? (f.max_fast_profit_budget || 0) : (f.max_profit_budget || 0);
+        const queueMaxQty = (useFast ? f.max_crafts_fast : f.max_crafts_with_budget) > 0 ? maxSafeBatch : maxBudgetBatch;
+
+        const badges = [];
+        if (f.output_qty > 1) badges.push(`<span class="pill pill-blue">x${f.output_qty}</span>`);
+        if (f.instant_profitable) badges.push(`<span class="pill pill-green">INSTANT</span>`);
+        badges.push(f.stackable === false
+          ? `<span class="pill pill-red" title="Does not stack (1 per slot)">UNSTACKABLE (x1)</span>`
+          : `<span class="pill ${f.max_stack_size === 16 ? "pill-amber" : "pill-blue"}">STACK x${f.max_stack_size || 64}</span>`);
+        if (!f.in_bazaar) badges.push(`<span class="pill pill-purple" title="Crafted output is not sold on Bazaar — NPC sell only">NPC Output</span>`);
+        if (f.npc_arbitrage.beneficial) {
+          badges.push(`<span class="pill pill-green" title="${f.npc_arbitrage.notes.join(' | ')}">NPC Arb -${fmtCoins(f.npc_arbitrage.savings)}c</span>`);
+        }
+        if (!f.affordable) badges.push(`<span class="pill pill-amber">Over Budget</span>`);
+        for (const fl of f.flags) {
+          badges.push(`<span class="pill pill-red" title="${fl.message}">⚠ ${fl.code.replace(/_/g, " ")}</span>`);
+        }
+
+        rows.push(`
+          <tr class="flip-row">
+            <td>
+              <div class="item-title"><span>${f.name}</span>${badges.join("")}</div>
+              <div class="item-meta">
+                <span>${f.category}</span>
+                <span>• 200M cap: <strong>${(f.max_crafts_200m_cap || 0).toLocaleString()}x</strong></span>
+                <span>• ~${(f.inv_trips || 0).toLocaleString()} trip(s)</span>
+              </div>
+            </td>
+            <td class="num">
+              <span class="pill pill-purple">Craft → NPC</span>
+              <div class="sub-num">${f.volume_label}</div>
+            </td>
+            <td class="num">
+              <div><strong>${fmtExact(primaryCost)}</strong></div>
+              <div class="sub-num">${useFast ? `Order: ${fmtCoins(f.buy_order_cost)}c` : `Fast: ${fmtCoins(f.insta_buy_cost)}c`}</div>
+            </td>
+            <td class="num">
+              <div><strong>${fmtExact(f.npc_sell_price)}</strong></div>
+              <div class="sub-num">${f.output_qty > 1 ? `${fmtCoins(f.npc_sell_each)}c ea • ` : ""}Zero Tax</div>
+            </td>
+            <td class="num">
+              <div class="${primaryProfit >= 0 ? "pos" : "neg"}">${primaryProfit >= 0 ? "+" : ""}${fmtExact(primaryProfit)}</div>
+              <div class="sub-num">${useFast ? `Order: ${f.buy_order_profit >= 0 ? "+" : ""}${fmtCoins(f.buy_order_profit)}c` : `Fast: ${f.insta_buy_profit >= 0 ? "+" : ""}${fmtCoins(f.insta_buy_profit)}c`}</div>
+            </td>
+            <td class="num">
+              <div class="${maxSafeProfit >= 0 ? "pos" : "neg"}">${maxSafeProfit >= 0 ? "+" : ""}${fmtCoins(maxSafeProfit)}c</div>
+              <div class="sub-num">Safe ${maxSafeBatch}x • Budget: ${maxBudgetProfit >= 0 ? "+" : ""}${fmtCoins(maxBudgetProfit)}c</div>
+            </td>
+            <td class="num">
+              <span class="${primaryRoi >= 0 ? "pos" : "neg"}">${primaryRoi >= 0 ? "+" : ""}${primaryRoi.toFixed(1)}%</span>
+            </td>
+            <td class="num">
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn-sm btn-green" onclick="addToCart('craft_to_npc', '${f.id}', 1)">+ Queue</button>
+                <button class="btn-sm" title="Queue ${queueMaxQty}x (safe budget & liquidity max)" onclick="addToCart('craft_to_npc', '${f.id}', ${queueMaxQty})">+ Max (${queueMaxQty}x)</button>
+                <button class="btn-sm" onclick="toggleCraft2NpcExpand('${f.id}')">${isExp ? "Hide" : "Recipe"}</button>
+              </div>
+            </td>
+          </tr>
+        `);
+
+        if (isExp) {
+          const ingRows = f.ingredients.map((i) => `
+            <tr>
+              <td>${i.name}</td>
+              <td class="num">${i.qty.toLocaleString()}x</td>
+              <td>${i.source}</td>
+              <td class="num">${fmtExact(i.buy_order_total)} <span class="sub-num">(${i.buy_order_unit}c/ea)</span></td>
+              <td class="num">${fmtExact(i.insta_buy_total)} <span class="sub-num">(${i.insta_buy_unit}c/ea)</span></td>
+            </tr>
+          `).join("");
+          const flagNotes = f.flags.length
+            ? `<div style="margin-top:8px; color:var(--amber); font-size:0.8rem;">${f.flags.map((x) => "• " + x.message).join("<br>")}</div>`
+            : "";
+          rows.push(`
+            <tr class="details-row">
+              <td colspan="8">
+                <table class="ing-table">
+                  <thead>
+                    <tr>
+                      <th>Ingredient</th>
+                      <th>Qty</th>
+                      <th>Source</th>
+                      <th>Buy Order Cost</th>
+                      <th>Fast Craft (Insta-Buy)</th>
+                    </tr>
+                  </thead>
+                  <tbody>${ingRows}</tbody>
+                </table>
+                ${flagNotes}
+              </td>
+            </tr>
+          `);
+        }
+      }
+      tbody.innerHTML = rows.join("");
+    }
+
+    function renderBzToNpcTable() {
+      const tbody = document.getElementById("bz2npcBody");
+      const sumEl = document.getElementById("bz2npcSummaryTxt");
+      const q = document.getElementById("bz2npcSearch").value.trim().toLowerCase();
+      const instaOnly = document.getElementById("bz2npcInstaOnly").checked;
+      const stackableOnly = document.getElementById("bz2npcStackableOnly").checked;
+      const sortBy = document.getElementById("bz2npcSortSelect").value;
+      const summary = state.data.analysis.bz_to_npc_summary || {};
+      let items = (state.data.analysis.bz_to_npc || []).slice();
+
+      if (instaOnly) items = items.filter((x) => x.instant_profitable);
+      if (stackableOnly) items = items.filter((x) => x.stackable !== false);
+      if (q) items = items.filter((x) => (x.name + " " + x.item_id).toLowerCase().includes(q));
+
+      const bestProfitEach = (x) => Math.max(x.insta_buy_profit_each ?? -1e15, x.buy_order_profit_each ?? -1e15);
+      const bestRoi = (x) => Math.max(x.insta_roi_pct || 0, x.order_roi_pct || 0);
+      const bestQtyVal = (x) => (x.instant_profitable ? x.max_qty_insta : x.max_qty_order);
+      const bestBatchVal = (x) => (x.instant_profitable ? x.total_batch_profit_insta : x.total_batch_profit_order);
+
+      items.sort((a, b) => {
+        if (sortBy === "stackable_desc") {
+          const sd = Number(b.stackable !== false) - Number(a.stackable !== false);
+          return sd || (b.max_stack_size || 64) - (a.max_stack_size || 64) || bestBatchVal(b) - bestBatchVal(a);
+        }
+        if (sortBy === "batch_asc") return bestBatchVal(a) - bestBatchVal(b);
+        if (sortBy === "insta_profit_desc") return (b.insta_buy_profit_each ?? -1e15) - (a.insta_buy_profit_each ?? -1e15);
+        if (sortBy === "order_profit_desc") return (b.buy_order_profit_each ?? -1e15) - (a.buy_order_profit_each ?? -1e15);
+        if (sortBy === "profit_each_desc") return bestProfitEach(b) - bestProfitEach(a);
+        if (sortBy === "profit_each_asc") return bestProfitEach(a) - bestProfitEach(b);
+        if (sortBy === "roi_desc") return bestRoi(b) - bestRoi(a);
+        if (sortBy === "qty_desc") return bestQtyVal(b) - bestQtyVal(a);
+        if (sortBy === "qty_asc") return bestQtyVal(a) - bestQtyVal(b);
+        if (sortBy === "npc_desc") return b.npc_sell_price - a.npc_sell_price;
+        if (sortBy === "npc_asc") return a.npc_sell_price - b.npc_sell_price;
+        if (sortBy === "insta_price_asc") return (a.bz_insta_buy_price ?? 1e15) - (b.bz_insta_buy_price ?? 1e15);
+        if (sortBy === "insta_price_desc") return (b.bz_insta_buy_price ?? -1) - (a.bz_insta_buy_price ?? -1);
+        if (sortBy === "order_price_asc") return (a.bz_buy_order_price ?? 1e15) - (b.bz_buy_order_price ?? 1e15);
+        if (sortBy === "order_price_desc") return (b.bz_buy_order_price ?? -1) - (a.bz_buy_order_price ?? -1);
+        if (sortBy === "vol_desc") return b.daily_volume - a.daily_volume;
+        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+        if (sortBy === "name_desc") return b.name.localeCompare(a.name);
+        return bestBatchVal(b) - bestBatchVal(a);
+      });
+
+      sumEl.innerHTML = `<strong>${summary.instant_profitable_count || 0}</strong> Insta-Buy floor • <strong>${summary.order_profitable_count || 0}</strong> Buy-Order profitable • Capped at <strong>200M/day</strong> NPC sell limit`;
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">No matching BZ → NPC flips found right now.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.slice(0, 100).map((it) => {
+        const useInsta = it.instant_profitable;
+        const bestQty = useInsta ? it.max_qty_insta : it.max_qty_order;
+        const bestBatch = useInsta ? it.total_batch_profit_insta : it.total_batch_profit_order;
+        const queueMaxQty = Math.max(1, bestQty || 1);
+        const badge = useInsta
+          ? `<span class="pill pill-green">INSTANT</span>`
+          : `<span class="pill pill-blue">BUY ORDER</span>`;
+        const stackBadge = it.stackable === false
+          ? `<span class="pill pill-red" title="Does not stack (1 per inventory slot)">UNSTACKABLE (x1)</span>`
+          : `<span class="pill ${it.max_stack_size === 16 ? "pill-amber" : "pill-blue"}" title="Stacks to ${it.max_stack_size || 64}">STACK x${it.max_stack_size || 64}</span>`;
+        return `
+          <tr class="flip-row">
+            <td>
+              <div class="item-title"><span>${it.name}</span>${badge}${stackBadge}</div>
+              <div class="sub-num">${it.item_id} • ${it.daily_volume.toLocaleString()}/day vol</div>
+            </td>
+            <td class="num">
+              <div>${it.bz_insta_buy_price !== null ? fmtExact(it.bz_insta_buy_price) : "—"}</div>
+              <div class="sub-num">Depth: ${(it.insta_buy_available || 0).toLocaleString()}</div>
+            </td>
+            <td class="num">${it.bz_buy_order_price !== null ? fmtExact(it.bz_buy_order_price) : "—"}</td>
+            <td class="num"><strong>${fmtExact(it.npc_sell_price)}</strong></td>
+            <td class="num">
+              ${it.instant_profitable ? `<div class="pos">Insta: +${fmtCoins(it.insta_buy_profit_each)}c (${it.insta_roi_pct.toFixed(1)}%)</div>` : `<div class="sub-num">Insta: ${it.insta_buy_profit_each !== null ? fmtCoins(it.insta_buy_profit_each) + "c" : "—"}</div>`}
+              ${it.order_profitable ? `<div class="${it.instant_profitable ? "sub-num" : "pos"}">Order: +${fmtCoins(it.buy_order_profit_each)}c (${it.order_roi_pct.toFixed(1)}%)</div>` : ""}
+            </td>
+            <td class="num">
+              <div><strong>${bestQty.toLocaleString()}x</strong></div>
+              <div class="sub-num">200M cap: ${it.max_qty_200m_cap.toLocaleString()}x • ~${(it.inv_trips || 0).toLocaleString()} trip(s)</div>
+            </td>
+            <td class="num">
+              <div class="pos">+${fmtExact(bestBatch)}</div>
+              ${it.instant_profitable && it.order_profitable ? `<div class="sub-num">Order batch: +${fmtCoins(it.total_batch_profit_order)}c</div>` : ""}
+            </td>
+            <td class="num">
+              <div style="display:flex; gap:5px;">
+                <button class="btn-sm btn-green" onclick="addToCart('bz_to_npc', '${it.item_id}', 1)">+ Queue</button>
+                <button class="btn-sm" onclick="addToCart('bz_to_npc', '${it.item_id}', ${queueMaxQty})">+ Max</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderNpcTable() {
+      const tbody = document.getElementById("npcBody");
+      const profOnly = document.getElementById("npcProfitableOnly").checked;
+      const sortBy = document.getElementById("npcSortSelect").value;
+      const checked = getNpcCheckedSet();
+      const summary = state.data.analysis.npc_to_bz_summary || {};
+      let list = (state.data.analysis.npc_arbitrage || []).slice();
+      if (profOnly) list = list.filter((n) => n.profitable);
+
+      list.sort((a, b) => {
+        if (sortBy === "profit_asc") return a.daily_profit - b.daily_profit;
+        if (sortBy === "insta_profit_desc") return b.daily_profit_insta - a.daily_profit_insta;
+        if (sortBy === "insta_profit_asc") return a.daily_profit_insta - b.daily_profit_insta;
+        if (sortBy === "roi_desc") return b.roi_pct - a.roi_pct;
+        if (sortBy === "roi_asc") return a.roi_pct - b.roi_pct;
+        if (sortBy === "cost_asc") return a.daily_cost - b.daily_cost;
+        if (sortBy === "cost_desc") return b.daily_cost - a.daily_cost;
+        if (sortBy === "npc_price_asc") return a.npc_price - b.npc_price;
+        if (sortBy === "npc_price_desc") return b.npc_price - a.npc_price;
+        if (sortBy === "offer_desc") return b.bz_sell_offer - a.bz_sell_offer;
+        if (sortBy === "offer_asc") return a.bz_sell_offer - b.bz_sell_offer;
+        if (sortBy === "merchant_asc") return a.merchant.localeCompare(b.merchant);
+        if (sortBy === "merchant_desc") return b.merchant.localeCompare(a.merchant);
+        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+        if (sortBy === "name_desc") return b.name.localeCompare(a.name);
+        return b.daily_profit - a.daily_profit;
+      });
+
+      document.getElementById("npcChecklistSummary").innerHTML =
+        `<strong>${summary.profitable_count || 0}</strong> profitable Hub NPCs today • Total Cost: <strong>${fmtExact(summary.total_daily_cost || 0)}</strong> → Daily Profit: <strong class="pos">+${fmtExact(summary.total_daily_profit_offer || 0)}</strong> (Insta-Sell: <strong class="pos">+${fmtExact(summary.total_daily_profit_insta || 0)}</strong>)`;
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:var(--muted);">No Hub NPC items match the filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((n) => {
+        const isDone = checked.has(n.item_id);
+        return `
+          <tr class="flip-row" style="${isDone ? "opacity: 0.55;" : ""}">
+            <td><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleNpcCheck('${n.item_id}')" /></td>
+            <td><strong>${n.name}</strong></td>
+            <td>${n.merchant}</td>
+            <td class="num">${n.npc_price.toFixed(1)}c</td>
+            <td class="num">${n.bz_sell_offer.toFixed(1)}c</td>
+            <td class="num">${n.bz_insta_sell.toFixed(1)}c</td>
+            <td class="num">${fmtExact(n.daily_cost)}</td>
+            <td class="num ${n.daily_profit >= 0 ? "pos" : "neg"}">
+              ${n.daily_profit >= 0 ? "+" : ""}${fmtExact(n.daily_profit)}
+              <div class="sub-num">Insta: ${n.daily_profit_insta >= 0 ? "+" : ""}${fmtCoins(n.daily_profit_insta)}c</div>
+            </td>
+            <td class="num ${n.roi_pct >= 0 ? "pos" : "neg"}">
+              ${n.roi_pct >= 0 ? "+" : ""}${n.roi_pct.toFixed(1)}%
+            </td>
+            <td class="num">
+              <button class="btn-sm btn-green" onclick="addToCart('npc_to_bz', '${n.item_id}', ${n.daily_cap || 640})">+ Queue (${n.daily_cap || 640}x)</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderFastMethods() {
+      const fm = state.data.fast_methods;
+      const body = document.getElementById("methodsBody");
+      const sel = document.getElementById("methodsCatSelect");
+      if (!fm) return;
+
+      const cur = sel.value;
+      const cats = Array.from(new Set(fm.methods.map((m) => m.category)));
+      sel.innerHTML = `<option value="ALL">All Categories</option>` + cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      if (cats.includes(cur)) sel.value = cur;
+
+      const catFilter = sel.value;
+      const unlockedOnly = document.getElementById("methodsUnlockedOnly").checked;
+      const sortBy = document.getElementById("methodsSortSelect").value;
+      let items = fm.methods.filter((m) => {
+        if (unlockedOnly && !m.unlocked) return false;
+        if (catFilter !== "ALL" && m.category !== catFilter) return false;
+        return true;
+      });
+
+      items.sort((a, b) => {
+        if (sortBy === "cat_asc") return a.category.localeCompare(b.category) || b.fit_score - a.fit_score;
+        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+        if (sortBy === "unlocked_desc") return (Number(b.unlocked) - Number(a.unlocked)) || b.fit_score - a.fit_score;
+        return (Number(b.unlocked) - Number(a.unlocked)) || b.fit_score - a.fit_score;
+      });
+
+      document.getElementById("methodsExcludedTxt").textContent =
+        `Excluded: ${(fm.excluded_methods || []).join(", ")} • ${fm.matched_count}/${fm.total_methods} unlocked for ${state.data.profile.username}`;
+
+      body.innerHTML = items.map((m) => `
+        <div class="step-card" style="${m.unlocked ? "" : "opacity: 0.6;"}">
+          <div class="step-head">
+            <div>
+              <span class="pill ${m.unlocked ? "pill-green" : "pill-red"}">${m.unlocked ? "✓ UNLOCKED" : "🔒 LOCKED"}</span>
+              <span class="pill pill-blue" style="margin-left:4px;">${m.category}</span>
+              <span class="pill pill-gold" style="margin-left:4px;">${m.speed}</span>
+              <strong style="margin-left:6px; font-size:0.95rem;">${m.name}</strong>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted);">${m.requirements_text}</div>
+          </div>
+          <div style="font-size:0.84rem; margin-top:6px; color:var(--text);">${m.summary}</div>
+          <div style="font-size:0.79rem; margin-top:5px; color:${m.unlocked ? "var(--green)" : "var(--red)"};">
+            ${m.unlocked ? `💡 ${m.live_metric}` : `Missing: ${m.missing_requirements.join(", ")}`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleExpand = (id) => {
+      if (state.expanded.has(id)) state.expanded.delete(id);
+      else state.expanded.add(id);
+      renderFlipsTable();
+    };
+
+    window.toggleCraft2NpcExpand = (id) => {
+      if (state.craft2npcExpanded.has(id)) state.craft2npcExpanded.delete(id);
+      else state.craft2npcExpanded.add(id);
+      renderCraftToNpcTable();
+    };
+
+    window.addToCart = (kind, id, qty = 1) => {
+      const key = `${kind}:${id}`;
+      state.cart.set(key, (state.cart.get(key) || 0) + Number(qty || 1));
+      saveCart();
+      renderCart();
+      showBanner(`Queued ${Number(qty || 1).toLocaleString()}x in Shopping List.`, "info");
+    };
+
+    window.updateCartQty = (key, delta) => {
+      const next = (state.cart.get(key) || 0) + delta;
+      if (next <= 0) state.cart.delete(key);
+      else state.cart.set(key, next);
+      saveCart();
+      renderCart();
+    };
+
+    function renderCart() {
+      const qEl = document.getElementById("cartQueue");
+      const mEl = document.getElementById("cartMaterials");
+      const sEl = document.getElementById("cartSummary");
+      const copyBtn = document.getElementById("copyListBtn");
+
+      if (!state.data || state.cart.size === 0) {
+        qEl.innerHTML = `<div style="color:var(--muted); font-size:0.84rem; padding:12px 0;">Click <strong>+ Queue</strong> on any Craft, BZ → NPC, or NPC → BZ flip to build an aggregated shopping list.</div>`;
+        mEl.innerHTML = "";
+        sEl.style.display = "none";
+        copyBtn.style.display = "none";
+        return;
+      }
+
+      const flipMap = new Map((state.data.analysis.flips || []).map((f) => [f.id, f]));
+      const craftNpcMap = new Map((state.data.analysis.craft_to_npc || []).map((f) => [f.id, f]));
+      const bzNpcMap = new Map((state.data.analysis.bz_to_npc || []).map((x) => [x.item_id, x]));
+      const npcBzMap = new Map((state.data.analysis.npc_arbitrage || []).map((x) => [x.item_id, x]));
+      const bzTaxRate = Number(state.data.analysis.bazaar_tax_rate || 0.0125);
+      const fastMode = document.getElementById("fastCraftChk").checked;
+
+      const matMap = new Map();
+      let totalCostActive = 0;
+      let totalRevNet = 0;
+      let totalFees = 0;
+      let totalNpcTrips = 0;
+
+      const queueHtml = [];
+      for (const [key, qty] of state.cart.entries()) {
+        const sep = key.indexOf(":");
+        const kind = sep > -1 ? key.slice(0, sep) : "craft";
+        const id = sep > -1 ? key.slice(sep + 1) : key;
+
+        if (kind === "bz_to_npc") {
+          const it = bzNpcMap.get(id);
+          if (!it) continue;
+          const useInsta = fastMode ? it.instant_profitable : !it.order_profitable && it.instant_profitable;
+          const unitBuy = useInsta ? Number(it.bz_insta_buy_price || 0) : Number(it.bz_buy_order_price || it.bz_insta_buy_price || 0);
+          const unitProfit = Number(it.npc_sell_price) - unitBuy;
+          const lineCost = unitBuy * qty;
+          totalCostActive += lineCost;
+          totalRevNet += Number(it.npc_sell_price) * qty;
+          totalNpcTrips += Math.ceil(qty / (35 * (it.max_stack_size || 64)));
+
+          const mKey = `BZ2NPC:${id}`;
+          const prev = matMap.get(mKey) || { name: it.name, qty: 0, source: `Buy on BZ (${useInsta ? "Insta" : "Order"}) → Sell NPC`, cost: 0 };
+          prev.qty += qty;
+          prev.cost += lineCost;
+          matMap.set(mKey, prev);
+
+          queueHtml.push(`
+            <div class="queue-item">
+              <div>
+                <div style="font-weight:600; font-size:0.86rem;"><span class="pill pill-green" style="margin-right:4px;">BZ→NPC</span>${it.name}</div>
+                <div style="font-size:0.75rem; color:var(--muted);">${fmtCoins(unitProfit * qty)}c zero-tax profit</div>
+              </div>
+              <div class="qty-controls">
+                <button onclick="updateCartQty('${key}', -1)">-</button>
+                <strong style="min-width:24px; text-align:center;">${qty.toLocaleString()}x</strong>
+                <button onclick="updateCartQty('${key}', 1)">+</button>
+              </div>
+            </div>
+          `);
+        } else if (kind === "npc_to_bz") {
+          const it = npcBzMap.get(id);
+          if (!it) continue;
+          const lineCost = Number(it.npc_price) * qty;
+          const sellUnit = fastMode ? Number(it.bz_insta_sell) : Number(it.bz_sell_offer);
+          const grossRev = sellUnit * qty;
+          const fee = grossRev * bzTaxRate;
+          const lineNetRev = grossRev - fee;
+          totalCostActive += lineCost;
+          totalRevNet += lineNetRev;
+          totalFees += fee;
+
+          const mKey = `NPC2BZ:${id}`;
+          const prev = matMap.get(mKey) || { name: it.name, qty: 0, source: `Buy at ${it.merchant} → Sell BZ`, cost: 0 };
+          prev.qty += qty;
+          prev.cost += lineCost;
+          matMap.set(mKey, prev);
+
+          queueHtml.push(`
+            <div class="queue-item">
+              <div>
+                <div style="font-weight:600; font-size:0.86rem;"><span class="pill pill-blue" style="margin-right:4px;">NPC→BZ</span>${it.name}</div>
+                <div style="font-size:0.75rem; color:var(--muted);">${fmtCoins(lineNetRev - lineCost)}c est. profit</div>
+              </div>
+              <div class="qty-controls">
+                <button onclick="updateCartQty('${key}', -64)">-64</button>
+                <strong style="min-width:24px; text-align:center;">${qty.toLocaleString()}x</strong>
+                <button onclick="updateCartQty('${key}', 64)">+64</button>
+              </div>
+            </div>
+          `);
+        } else if (kind === "craft_to_npc") {
+          const f = craftNpcMap.get(id);
+          if (!f) continue;
+          const useFast = fastMode || (!f.order_profitable && f.instant_profitable);
+          const lineCost = (useFast ? f.insta_buy_cost : f.buy_order_cost) * qty;
+          totalCostActive += lineCost;
+          totalRevNet += Number(f.npc_sell_price) * qty;
+          totalNpcTrips += Math.ceil((qty * (f.output_qty || 1)) / (35 * (f.max_stack_size || 64)));
+
+          for (const ing of f.ingredients) {
+            const mKey = `ING:${ing.item_id}`;
+            const prev = matMap.get(mKey) || {
+              name: ing.name,
+              qty: 0,
+              source: ing.source + (ing.npc_unit !== null ? ` (NPC ${ing.npc_unit}c up to 640/day)` : ""),
+              cost: 0,
+            };
+            prev.qty += ing.qty * qty;
+            prev.cost += (useFast ? ing.insta_buy_total : ing.buy_order_total) * qty;
+            matMap.set(mKey, prev);
+          }
+
+          queueHtml.push(`
+            <div class="queue-item">
+              <div>
+                <div style="font-weight:600; font-size:0.86rem;"><span class="pill pill-purple" style="margin-right:4px;">CRAFT→NPC</span>${f.name}</div>
+                <div style="font-size:0.75rem; color:var(--muted);">${fmtCoins((useFast ? f.insta_buy_profit : f.buy_order_profit) * qty)}c zero-tax profit</div>
+              </div>
+              <div class="qty-controls">
+                <button onclick="updateCartQty('${key}', -1)">-</button>
+                <strong style="min-width:24px; text-align:center;">${qty.toLocaleString()}x</strong>
+                <button onclick="updateCartQty('${key}', 1)">+</button>
+              </div>
+            </div>
+          `);
+        } else {
+          const f = flipMap.get(id);
+          if (!f) continue;
+          const lineCost = (fastMode ? f.insta_buy_cost : f.buy_order_cost) * qty;
+          totalCostActive += lineCost;
+          totalRevNet += f.net_after_tax * qty;
+          totalFees += f.taxes_and_fees * qty;
+
+          for (const ing of f.ingredients) {
+            const mKey = `ING:${ing.item_id}`;
+            const prev = matMap.get(mKey) || {
+              name: ing.name,
+              qty: 0,
+              source: ing.source + (ing.npc_unit !== null ? ` (NPC ${ing.npc_unit}c up to 640/day)` : ""),
+              cost: 0,
+            };
+            prev.qty += ing.qty * qty;
+            prev.cost += (fastMode ? ing.insta_buy_total : ing.buy_order_total) * qty;
+            matMap.set(mKey, prev);
+          }
+
+          queueHtml.push(`
+            <div class="queue-item">
+              <div>
+                <div style="font-weight:600; font-size:0.86rem;"><span class="pill pill-gold" style="margin-right:4px;">CRAFT</span>${f.name}</div>
+                <div style="font-size:0.75rem; color:var(--muted);">${fmtCoins((fastMode ? f.insta_buy_profit : f.buy_order_profit) * qty)}c est. profit</div>
+              </div>
+              <div class="qty-controls">
+                <button onclick="updateCartQty('${key}', -1)">-</button>
+                <strong style="min-width:24px; text-align:center;">${qty.toLocaleString()}x</strong>
+                <button onclick="updateCartQty('${key}', 1)">+</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      qEl.innerHTML = queueHtml.join("");
+
+      const matRows = Array.from(matMap.values()).map((m) => `
+        <div class="mat-row">
+          <div>
+            <strong>${m.qty.toLocaleString()}x</strong> ${m.name}
+            <div style="font-size:0.72rem; color:var(--muted);">${m.source}</div>
+          </div>
+          <div class="num">${fmtExact(m.cost)}</div>
+        </div>
+      `);
+      mEl.innerHTML = `<div style="font-size:0.78rem; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Shopping List Actions & Materials</div>` + matRows.join("");
+
+      const netProfit = totalRevNet - totalCostActive;
+      const roi = totalCostActive > 0 ? (netProfit / totalCostActive) * 100 : 0;
+
+      sEl.style.display = "block";
+      sEl.innerHTML = `
+        <div class="summary-line"><span>Total Cost (${fastMode ? "Insta-Buy" : "Buy Orders/NPC"})</span><strong>${fmtExact(totalCostActive)}</strong></div>
+        <div class="summary-line"><span>Est. Bazaar Taxes</span><span>-${fmtExact(totalFees)}</span></div>
+        ${totalNpcTrips > 0 ? `<div class="summary-line"><span>Est. NPC Inventory Trips</span><strong>~${totalNpcTrips.toLocaleString()} trip(s)</strong></div>` : ""}
+        <div class="summary-line"><span>Est. Net Profit</span><strong class="${netProfit >= 0 ? "pos" : "neg"}">${netProfit >= 0 ? "+" : ""}${fmtExact(netProfit)} (${roi.toFixed(1)}%)</strong></div>
+      `;
+      copyBtn.style.display = "block";
+    }
+
+    document.getElementById("copyListBtn").addEventListener("click", () => {
+      if (!state.data || state.cart.size === 0) return;
+      const flipMap = new Map((state.data.analysis.flips || []).map((f) => [f.id, f]));
+      const craftNpcMap = new Map((state.data.analysis.craft_to_npc || []).map((f) => [f.id, f]));
+      const bzNpcMap = new Map((state.data.analysis.bz_to_npc || []).map((x) => [x.item_id, x]));
+      const npcBzMap = new Map((state.data.analysis.npc_arbitrage || []).map((x) => [x.item_id, x]));
+      const lines = ["Hypixel SkyBlock Fast Money Shopping List:"];
+      const mats = new Map();
+      for (const [key, qty] of state.cart.entries()) {
+        const sep = key.indexOf(":");
+        const kind = sep > -1 ? key.slice(0, sep) : "craft";
+        const id = sep > -1 ? key.slice(sep + 1) : key;
+        if (kind === "bz_to_npc") {
+          const it = bzNpcMap.get(id);
+          if (it) lines.push(`- [BZ -> NPC] Buy ${qty.toLocaleString()}x ${it.name} -> Sell to Hub NPC`);
+        } else if (kind === "npc_to_bz") {
+          const it = npcBzMap.get(id);
+          if (it) lines.push(`- [NPC -> BZ] Buy ${qty.toLocaleString()}x ${it.name} from ${it.merchant} -> Sell on Bazaar`);
+        } else if (kind === "craft_to_npc") {
+          const f = craftNpcMap.get(id);
+          if (!f) continue;
+          lines.push(`- [Craft -> NPC] ${qty.toLocaleString()}x ${f.name} -> Sell to Hub NPC (0% tax)`);
+          for (const ing of f.ingredients) {
+            mats.set(ing.name, (mats.get(ing.name) || 0) + ing.qty * qty);
+          }
+        } else {
+          const f = flipMap.get(id);
+          if (!f) continue;
+          lines.push(`- [Craft] ${qty.toLocaleString()}x ${f.name}`);
+          for (const ing of f.ingredients) {
+            mats.set(ing.name, (mats.get(ing.name) || 0) + ing.qty * qty);
+          }
+        }
+      }
+      if (mats.size > 0) {
+        lines.push("\nCraft Materials Needed:");
+        for (const [name, q] of mats.entries()) {
+          lines.push(`- ${q.toLocaleString()}x ${name}`);
+        }
+      }
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showBanner("Shopping list copied to clipboard!", "info"),
+          () => showBanner("Copy blocked by browser permissions.", "error")
+        );
+      } else {
+        showBanner("Clipboard API unavailable in this browser context.", "error");
+      }
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      state.cart.clear();
+      saveCart();
+      renderCart();
+    });
+
+    async function loadGoalItemSuggestions(query = "") {
+      try {
+        const res = await fetch(apiUrl(`/api/goal-items?q=${encodeURIComponent(query)}`));
+        const json = await res.json();
+        const dl = document.getElementById("goalItemsList");
+        dl.innerHTML = (json.items || []).map((it) => `<option value="${it.name}">${it.id}</option>`).join("");
+      } catch (_) {}
+    }
+
+    window.setGoalPreset = (type, value) => {
+      document.getElementById("goalTypeSelect").value = type;
+      document.getElementById("goalValueInput").value = value;
+      state.stepOverrides = {};
+      loadRoadmap(false);
+    };
+
+    window.toggleRoadmapStep = (stepNum) => {
+      if (state.roadmapExpanded.has(stepNum)) state.roadmapExpanded.delete(stepNum);
+      else state.roadmapExpanded.add(stepNum);
+      renderRoadmap();
+    };
+
+    window.toggleAltMaterials = (altKey) => {
+      if (state.roadmapAltExpanded.has(altKey)) state.roadmapAltExpanded.delete(altKey);
+      else state.roadmapAltExpanded.add(altKey);
+      renderRoadmap();
+    };
+
+    window.useAlternativeStep = (stepNum, itemId) => {
+      // Drop overrides for later steps since capital changes after this step
+      const next = {};
+      for (const [k, v] of Object.entries(state.stepOverrides)) {
+        if (Number(k) < stepNum) next[k] = v;
+      }
+      next[String(stepNum)] = itemId;
+      state.stepOverrides = next;
+      loadRoadmap(false);
+    };
+
+    window.queueRoadmapStep = (kind, targetId, batchQty) => {
+      addToCart(kind || "craft", targetId, batchQty);
+    };
+
+    async function loadRoadmap(forceRefresh = false) {
+      const goalType = document.getElementById("goalTypeSelect").value;
+      const goalValue = document.getElementById("goalValueInput").value.trim() || "100M";
+      const capital = document.getElementById("budgetModeSelect").value;
+      const fastCraft = document.getElementById("fastCraftChk").checked ? "1" : "0";
+      const includeNpc = document.getElementById("roadmapNpcChk").checked ? "1" : "0";
+      const alts = document.getElementById("roadmapAltsSelect").value;
+      const overridesParam = Object.keys(state.stepOverrides).length
+        ? `&overrides=${encodeURIComponent(JSON.stringify(state.stepOverrides))}`
+        : "";
+      const resetBtn = document.getElementById("resetOverridesBtn");
+      resetBtn.style.display = Object.keys(state.stepOverrides).length ? "inline-block" : "none";
+
+      const btn = document.getElementById("planRoadmapBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Planning...";
+      try {
+        const userParam = state.activeUser ? `&user=${encodeURIComponent(state.activeUser)}` : "";
+        const url = apiUrl(`/api/roadmap?goal_type=${encodeURIComponent(goalType)}&goal_value=${encodeURIComponent(goalValue)}&capital=${capital}&fast_craft=${fastCraft}&include_npc=${includeNpc}&alts=${alts}${overridesParam}${userParam}&refresh=${forceRefresh ? "1" : "0"}`);
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to build profit roadmap");
+        state.roadmapData = json.roadmap;
+        renderRoadmap();
+      } catch (err) {
+        showBanner("Roadmap error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎯 Plan Roadmap";
+      }
+    }
+
+    function renderRoadmap() {
+      const rm = state.roadmapData;
+      const progEl = document.getElementById("roadmapProgressWrap");
+      const mixEl = document.getElementById("roadmapMixWrap");
+      const stepsEl = document.getElementById("roadmapStepsWrap");
+      if (!rm) return;
+
+      const g = rm.goal;
+      const capLabel = rm.capital_mode === "purse" ? "Purse" : "Purse + Bank";
+      progEl.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:baseline;">
+          <div>
+            <strong style="font-size:1.05rem;">Goal: ${g.goal_name}</strong>
+            <span class="pill pill-gold" style="margin-left:6px;">${fmtExact(g.target_coins)}</span>
+            <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">(${g.price_source})</span>
+          </div>
+          <div style="font-size:0.86rem;">
+            ${rm.goal_reached && rm.coin_gap <= 0
+              ? `<span class="pos">✅ Goal Already Funded!</span>`
+              : `Remaining Gap: <strong style="color:var(--gold);">${fmtExact(rm.coin_gap)}</strong>`}
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${Math.min(100, rm.progress_pct)}%;"></div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:0.82rem; color:var(--muted);">
+          <span>Current (${capLabel}): <strong style="color:var(--text);">${fmtExact(rm.starting_capital)}</strong> (${rm.progress_pct.toFixed(1)}%)</span>
+          <span>Flip Cycles: <strong style="color:var(--text);">${rm.estimated_cycles}</strong> (${rm.estimated_days} day${rm.estimated_days === 1 ? "" : "s"} @ ${Math.round(rm.liquidity_fraction * 100)}% BZ vol cap)</span>
+          <span>Projected Final: <strong class="pos">${fmtExact(rm.projected_final_coins)}</strong></span>
+        </div>
+        ${rm.warning ? `<div style="margin-top:8px; color:var(--amber); font-size:0.82rem;">⚠ ${rm.warning}</div>` : ""}
+      `;
+
+      const recs = rm.recommendations || {};
+      const craftNpcTop = (recs.craft_to_npc_top || [])[0];
+      const bzNpcTop = (recs.bz_to_npc_top || [])[0];
+      const npcBzSum = recs.npc_to_bz_summary || {};
+      const activeMethods = recs.matched_active_methods || [];
+      mixEl.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+          <div class="kpi" style="padding:11px 13px;">
+            <div class="kpi-label">🔨 BZ → Craft → NPC Top</div>
+            <div style="font-size:0.9rem; font-weight:700; margin-top:4px; color:var(--purple);">
+              ${craftNpcTop ? `${craftNpcTop.name} ${craftNpcTop.stackable === false ? "(Unstackable x1)" : `(Stack x${craftNpcTop.max_stack_size || 64})`}` : "None active"}
+            </div>
+            <div class="kpi-sub">
+              ${craftNpcTop ? `Order: +${fmtCoins(craftNpcTop.buy_order_profit)}c/ea • Safe: +${fmtCoins(craftNpcTop.max_safe_profit)}c` : "Zero-tax crafted NPC sell"}
+            </div>
+          </div>
+          <div class="kpi" style="padding:11px 13px;">
+            <div class="kpi-label">🏦 Instant BZ → NPC Floor</div>
+            <div style="font-size:0.9rem; font-weight:700; margin-top:4px; color:var(--green);">
+              ${bzNpcTop ? `${bzNpcTop.name} ${bzNpcTop.stackable === false ? "(Unstackable x1)" : `(Stack x${bzNpcTop.max_stack_size || 64})`}` : "None active"}
+            </div>
+            <div class="kpi-sub">
+              ${bzNpcTop ? (bzNpcTop.instant_profitable ? `Insta: +${fmtCoins(bzNpcTop.insta_buy_profit_each)}c/ea • Batch: +${fmtCoins(bzNpcTop.total_batch_profit_insta)}c` : `Order: +${fmtCoins(bzNpcTop.buy_order_profit_each)}c/ea • Batch: +${fmtCoins(bzNpcTop.total_batch_profit_order)}c`) : "Zero risk tax-free floor"}
+            </div>
+          </div>
+          <div class="kpi" style="padding:11px 13px;">
+            <div class="kpi-label">🛒 Daily NPC → BZ (640/day)</div>
+            <div style="font-size:0.9rem; font-weight:700; margin-top:4px; color:var(--green);">
+              +${fmtCoins(npcBzSum.total_daily_profit_offer || 0)}c / day
+            </div>
+            <div class="kpi-sub">
+              ${npcBzSum.profitable_count || 0} profitable Hub NPCs (2–5 min daily run)
+            </div>
+          </div>
+          <div class="kpi" style="padding:11px 13px;">
+            <div class="kpi-label">⚡ Matched Active Methods</div>
+            <div style="font-size:0.84rem; font-weight:600; margin-top:4px;">
+              ${activeMethods.slice(0, 2).map((m) => m.name).join(" • ") || "None"}
+            </div>
+            <div class="kpi-sub">
+              ${activeMethods.slice(0, 2).map((m) => `[${m.category}] ${m.speed}`).join(" • ")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!rm.steps.length) {
+        stepsEl.innerHTML = rm.coin_gap <= 0
+          ? `<div style="padding:16px; color:var(--green); font-size:0.9rem;">You already have enough coins to reach <strong>${g.goal_name}</strong>!</div>`
+          : `<div style="padding:16px; color:var(--muted); font-size:0.86rem;">No executable steps under current capital/settings.</div>`;
+        return;
+      }
+
+      const stepKindBadge = (kind) => {
+        if (kind === "craft_to_npc") return `<span class="pill pill-purple">CRAFT → NPC</span>`;
+        if (kind === "bz_to_npc") return `<span class="pill pill-green">BZ → NPC</span>`;
+        if (kind === "npc_to_bz") return `<span class="pill pill-blue">NPC → BZ</span>`;
+        return `<span class="pill pill-purple">CRAFT</span>`;
+      };
+      const stepStackBadge = (obj) => {
+        if (obj.step_kind !== "bz_to_npc" && obj.step_kind !== "craft_to_npc") return "";
+        return obj.stackable === false
+          ? `<span class="pill pill-red" style="margin-left:4px;">UNSTACKABLE (x1)</span>`
+          : `<span class="pill pill-blue" style="margin-left:4px;">STACK x${obj.max_stack_size || 64}</span>`;
+      };
+
+      stepsEl.innerHTML = rm.steps.map((st) => {
+        const exp = state.roadmapExpanded.has(st.step);
+        const skind = st.step_kind || "craft";
+        const targetId = st.target_item_id || st.item_id;
+        const matsHtml = exp
+          ? `<div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.81rem;">
+              ${st.materials.map((m) => `<div style="display:flex; justify-content:space-between; padding:2px 0;"><span><strong>${m.qty.toLocaleString()}x</strong> ${m.name}</span><span>${fmtExact(m.cost)}</span></div>`).join("")}
+            </div>`
+          : "";
+        const alts = st.alternatives || [];
+        const altsHtml = alts.length
+          ? `<div class="alt-box">
+              <div class="alt-title">Alternatives for Step ${st.step} (at ${fmtCoins(st.capital_before)}c balance)</div>
+              ${alts.map((alt, idx) => {
+                const altKey = `${st.step}:${alt.item_id}`;
+                const altExp = state.roadmapAltExpanded.has(altKey);
+                const akind = alt.step_kind || "craft";
+                const atarget = alt.target_item_id || alt.item_id;
+                const altMats = altExp
+                  ? `<div style="width:100%; margin-top:6px; padding:6px 8px; background:rgba(18,24,38,0.85); border-radius:6px; font-size:0.78rem;">
+                      ${alt.materials.map((m) => `<div style="display:flex; justify-content:space-between; padding:1px 0;"><span><strong>${m.qty.toLocaleString()}x</strong> ${m.name}</span><span>${fmtExact(m.cost)}</span></div>`).join("")}
+                    </div>`
+                  : "";
+                return `
+                  <div class="alt-row">
+                    <div>
+                      <span style="color:var(--muted); margin-right:4px;">Alt ${idx + 1}:</span>
+                      ${stepKindBadge(akind)}
+                      <strong style="margin-left:4px;">${alt.batch_qty.toLocaleString()}x ${alt.name}</strong>${stepStackBadge(alt)}
+                      <div style="color:var(--muted); font-size:0.75rem; margin-top:2px;">
+                        Cost: ${fmtExact(alt.cycle_cost)} • Profit: <span class="pos">+${fmtCoins(alt.cycle_profit)}c</span> (${alt.roi_pct.toFixed(1)}% ROI) • ${alt.liquidity_share_pct}% vol → <strong>${fmtCoins(alt.capital_after)}c</strong>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:5px; align-items:center;">
+                      <button class="btn-sm" onclick="useAlternativeStep(${st.step}, '${alt.item_id}')">Use This</button>
+                      <button class="btn-sm btn-green" onclick="queueRoadmapStep('${akind}', '${atarget}', ${alt.batch_qty})">+ Queue</button>
+                      <button class="btn-sm" onclick="toggleAltMaterials('${altKey}')">${altExp ? "Hide" : "Materials"}</button>
+                    </div>
+                    ${altMats}
+                  </div>
+                `;
+              }).join("")}
+            </div>`
+          : "";
+        return `
+          <div class="step-card">
+            <div class="step-head">
+              <div>
+                <span class="pill pill-gold">Step ${st.step}</span>
+                <span class="pill pill-blue">Day ${st.day}</span>
+                ${stepKindBadge(skind)}${stepStackBadge(st)}
+                ${st.overridden ? `<span class="pill pill-amber">Custom Pick</span>` : ""}
+                <strong style="margin-left:6px; font-size:0.95rem;">${skind === "craft" || skind === "craft_to_npc" ? "Craft " : ""}${st.batch_qty.toLocaleString()}x ${st.name}</strong>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="pos">+${fmtCoins(st.cycle_profit)}c</span>
+                <span style="color:var(--muted); font-size:0.82rem;">→ New Balance: <strong style="color:var(--text);">${fmtCoins(st.capital_after)}c</strong></span>
+                <button class="btn-sm btn-green" onclick="queueRoadmapStep('${skind}', '${targetId}', ${st.batch_qty})">+ Queue Step</button>
+                <button class="btn-sm" onclick="toggleRoadmapStep(${st.step})">${exp ? "Hide" : "Materials"}</button>
+              </div>
+            </div>
+            <div class="step-metrics">
+              <span>Batch Cost: <strong>${fmtExact(st.cycle_cost)}</strong></span>
+              <span>ROI: <strong class="pos">+${st.roi_pct.toFixed(1)}%</strong></span>
+              <span>BZ Tax: <strong>-${fmtCoins(st.cycle_tax)}c</strong></span>
+              <span>Liquidity: <strong>${st.liquidity_share_pct}%</strong> of ${st.daily_volume.toLocaleString()}/day vol</span>
+            </div>
+            ${matsHtml}
+            ${altsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateApiStatusUi() {
+      const statusTxt = document.getElementById("apiStatusTxt");
+      const inp = document.getElementById("apiUrlInput");
+      if (inp && document.activeElement !== inp) inp.value = state.apiBase;
+      if (statusTxt) {
+        statusTxt.textContent = state.apiBase
+          ? `Connected to ${state.apiBase}`
+          : "Same-origin server (/api/*)";
+      }
+      const stopBtn = document.getElementById("stopServerBtn");
+      if (stopBtn && (state.apiBase || isRemoteHost())) stopBtn.style.display = "none";
+    }
+    updateApiStatusUi();
+
+    document.getElementById("toggleApiBtn").addEventListener("click", () => {
+      const bar = document.getElementById("apiConnectBar");
+      bar.style.display = bar.style.display === "none" ? "flex" : "none";
+    });
+    document.getElementById("saveApiBtn").addEventListener("click", () => {
+      const next = normalizeApiBase(document.getElementById("apiUrlInput").value);
+      state.apiBase = next;
+      try { localStorage.setItem("sb_api_base", next); } catch (_) {}
+      updateApiStatusUi();
+      loadFlips(false);
+      loadGoalItemSuggestions("");
+      loadRoadmap(false);
+      showBanner(next ? `API connected to ${next}` : "Switched to same-origin API.", "info");
+    });
+    document.getElementById("resetApiBtn").addEventListener("click", () => {
+      state.apiBase = "";
+      try { localStorage.removeItem("sb_api_base"); } catch (_) {}
+      updateApiStatusUi();
+      loadFlips(false);
+      loadGoalItemSuggestions("");
+      loadRoadmap(false);
+    });
+    document.getElementById("apiUrlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("saveApiBtn").click();
+    });
+
+    // Event bindings
+    document.getElementById("refreshMarketBtn").addEventListener("click", () => {
+      loadFlips(true);
+      if (state.activeTab === "roadmap") loadRoadmap(true);
+    });
+    document.getElementById("stopServerBtn").addEventListener("click", async () => {
+      if (!confirm("Stop the local Craft Flipper server?")) return;
+      try {
+        await fetch(apiUrl("/api/shutdown"), { method: "POST" });
+        showBanner("Craft Flipper server stopped. You can close this tab or run Launch Craft Flipper.command to restart.", "info");
+      } catch (err) {
+        showBanner("Stop error: " + err.message, "error");
+      }
+    });
+    document.getElementById("refreshProfileBtn").addEventListener("click", refreshProfile);
+    document.getElementById("refreshPurseBtn").addEventListener("click", refreshProfile);
+    document.getElementById("planRoadmapBtn").addEventListener("click", () => loadRoadmap(false));
+    document.getElementById("roadmapNpcChk").addEventListener("change", () => {
+      state.stepOverrides = {};
+      loadRoadmap(false);
+    });
+    document.getElementById("roadmapAltsSelect").addEventListener("change", () => loadRoadmap(false));
+    document.getElementById("resetOverridesBtn").addEventListener("click", () => {
+      state.stepOverrides = {};
+      loadRoadmap(false);
+    });
+    document.getElementById("bz2npcSearch").addEventListener("input", renderBzToNpcTable);
+    document.getElementById("bz2npcSortSelect").addEventListener("change", renderBzToNpcTable);
+    document.getElementById("bz2npcInstaOnly").addEventListener("change", renderBzToNpcTable);
+    document.getElementById("bz2npcStackableOnly").addEventListener("change", renderBzToNpcTable);
+    for (const id of ["craft2npcSearch", "craft2npcCatSelect", "craft2npcSortSelect", "craft2npcAffordableOnly", "craft2npcSafeOnly", "craft2npcInstaOnly", "craft2npcStackableOnly"]) {
+      document.getElementById(id).addEventListener("input", renderCraftToNpcTable);
+    }
+    document.getElementById("npcSortSelect").addEventListener("change", renderNpcTable);
+    document.getElementById("npcProfitableOnly").addEventListener("change", renderNpcTable);
+    document.getElementById("resetNpcChecklistBtn").addEventListener("click", () => {
+      localStorage.removeItem(getNpcCheckKey());
+      renderNpcTable();
+    });
+    document.getElementById("methodsCatSelect").addEventListener("change", renderFastMethods);
+    document.getElementById("methodsSortSelect").addEventListener("change", renderFastMethods);
+    document.getElementById("methodsUnlockedOnly").addEventListener("change", renderFastMethods);
+
+    // Clickable column header sorting across Craft Flips, BZ->NPC, and NPC->BZ tables
+    const headerSortDefaults = {
+      crafts: { name: ["name_asc", "name_desc"], vol: ["vol_desc", "vol_asc"], cost: ["cost_asc", "cost_desc"], sell: ["sell_desc", "sell_asc"], profit: ["profit_desc", "profit_asc"], maxprofit: ["max_safe_profit_desc", "max_safe_profit_asc"], roi: ["roi_desc", "roi_asc"] },
+      craft2npc: { name: ["name_asc", "name_desc"], vol: ["vol_desc", "vol_asc"], cost: ["cost_asc", "cost_desc"], npc: ["npc_desc", "npc_asc"], profit: ["profit_desc", "profit_asc"], maxprofit: ["max_safe_profit_desc", "max_safe_profit_asc"], roi: ["roi_desc", "roi_asc"] },
+      bz2npc: { name: ["name_asc", "name_desc"], insta_price: ["insta_price_asc", "insta_price_desc"], order_price: ["order_price_asc", "order_price_desc"], npc: ["npc_desc", "npc_asc"], profit_each: ["profit_each_desc", "profit_each_asc"], qty: ["qty_desc", "qty_asc"], batch: ["batch_desc", "batch_asc"] },
+      npc: { name: ["name_asc", "name_desc"], merchant: ["merchant_asc", "merchant_desc"], npc_price: ["npc_price_asc", "npc_price_desc"], offer: ["offer_desc", "offer_asc"], insta_sell: ["insta_profit_desc", "insta_profit_asc"], cost: ["cost_asc", "cost_desc"], profit: ["profit_desc", "profit_asc"], roi: ["roi_desc", "roi_asc"] },
+    };
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const tbl = th.dataset.sortTable;
+        const col = th.dataset.sortCol;
+        const pair = (headerSortDefaults[tbl] || {})[col];
+        if (!pair) return;
+        const selId = tbl === "crafts"
+          ? "sortSelect"
+          : (tbl === "craft2npc" ? "craft2npcSortSelect" : (tbl === "bz2npc" ? "bz2npcSortSelect" : "npcSortSelect"));
+        const sel = document.getElementById(selId);
+        const nextVal = sel.value === pair[0] ? pair[1] : pair[0];
+        // Ensure option exists if toggled to secondary direction not in dropdown
+        if (!Array.from(sel.options).some((o) => o.value === nextVal)) {
+          const opt = document.createElement("option");
+          opt.value = nextVal;
+          opt.textContent = `Sort: ${th.textContent.replace(/[▲▼]/g, "").trim()} (${nextVal.endsWith("_asc") ? "Low→High" : "High→Low"})`;
+          sel.appendChild(opt);
+        }
+        sel.value = nextVal;
+        document.querySelectorAll(`th.sortable[data-sort-table="${tbl}"]`).forEach((h) => {
+          h.classList.remove("active-sort");
+          h.removeAttribute("data-sort-dir");
+        });
+        th.classList.add("active-sort");
+        th.setAttribute("data-sort-dir", nextVal.endsWith("_asc") ? "asc" : "desc");
+        if (tbl === "crafts") renderFlipsTable();
+        else if (tbl === "craft2npc") renderCraftToNpcTable();
+        else if (tbl === "bz2npc") renderBzToNpcTable();
+        else renderNpcTable();
+      });
+    });
+    document.getElementById("goalTypeSelect").addEventListener("change", () => {
+      const t = document.getElementById("goalTypeSelect").value;
+      const inp = document.getElementById("goalValueInput");
+      if (t === "item" && /^\d+[kmb]?$/i.test(inp.value.trim())) inp.value = "Hyperion";
+      if (t === "coins" && !/^\d+[kmb]?$/i.test(inp.value.trim())) inp.value = "100M";
+    });
+    document.getElementById("usernameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") refreshProfile();
+    });
+    document.getElementById("goalValueInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadRoadmap(false);
+    });
+    document.getElementById("goalValueInput").addEventListener("input", (e) => {
+      if (document.getElementById("goalTypeSelect").value === "item") {
+        loadGoalItemSuggestions(e.target.value);
+      }
+    });
+    document.getElementById("budgetModeSelect").addEventListener("change", () => {
+      loadFlips(false);
+      loadRoadmap(false);
+    });
+
+    for (const id of ["searchInput", "categorySelect", "sortSelect", "profitableOnlyChk", "affordableOnlyChk", "hideFlaggedChk", "fastCraftChk"]) {
+      document.getElementById(id).addEventListener("input", () => {
+        renderFlipsTable();
+        renderCraftToNpcTable();
+        renderCart();
+        if (id === "fastCraftChk") loadRoadmap(false);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.dataset.tab;
+        document.getElementById("tab-crafts").style.display = state.activeTab === "crafts" ? "block" : "none";
+        document.getElementById("tab-craft2npc").style.display = state.activeTab === "craft2npc" ? "block" : "none";
+        document.getElementById("tab-bz2npc").style.display = state.activeTab === "bz2npc" ? "block" : "none";
+        document.getElementById("tab-npc").style.display = state.activeTab === "npc" ? "block" : "none";
+        document.getElementById("tab-methods").style.display = state.activeTab === "methods" ? "block" : "none";
+        document.getElementById("tab-roadmap").style.display = state.activeTab === "roadmap" ? "block" : "none";
+        if (state.activeTab === "roadmap" && !state.roadmapData) loadRoadmap(false);
+      });
+    });
+
+    // Initial load + 60s auto-refresh
+    loadFlips(false);
+    loadGoalItemSuggestions("");
+    loadRoadmap(false);
+    setInterval(() => loadFlips(true), 60000);
+  </script>
+</body>
+</html>
